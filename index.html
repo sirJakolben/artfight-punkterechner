@@ -168,6 +168,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .schild.an { background: var(--akzent); }
 .schild:hover:not(.an) { background: #9db3bc; }
 .schild:has(input:focus-visible) span { text-decoration: underline 2px; }
+/* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
+.pfosten-spalte .schild:nth-child(odd) { z-index: 0; }
 .schild-chibi { width: 100%; padding: 0 22px; justify-content: center; clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
 .pille-spalte { display: flex; justify-content: center; align-items: center; }
 .pille { width: min(62px, 100%); height: 240px; border-radius: 999px; border: 4px solid var(--option); background: var(--leer); overflow: hidden; }
@@ -463,13 +465,15 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const schild = document.querySelector("#karte-body .schild.an");
     const kc = $("#karte-charakter").getBoundingClientRect(), kb = $("#karte-body").getBoundingClientRect();
     if (letzte && schild && kb.top >= kc.bottom - 1) {
-      const a = rel(letzte), b = rel(schild), i = gewaehlte.length - 1;
+      const a = rel(letzte), b = rel(schild);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top };
-      const g1 = m.y - a.b, g2 = b.m - m.y, dx = m.x - a.x;
-      const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
-      const schwung = Math.min(72, 36 + Math.abs(dx) * 0.4);
-      const d = `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g1 * 0.9} ${m.x} ${m.y - g1 * 0.6} ${m.x} ${m.y} `
-              + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
+      /* Kringel an der Verbindungsstelle: kubische Kurve mit gekreuztem Kontrollpolygon = Schleife. */
+      const lx = 60, ly = 95;
+      const S = { x: m.x - 20, y: m.y - 16 }, E = { x: m.x - 20, y: m.y + 16 };
+      const ga = S.y - a.b, gb = b.m - E.y;
+      const d = `M${a.x} ${a.b} C${a.x} ${a.b + ga * 0.6} ${S.x - lx * 0.4} ${S.y - ly * 0.4} ${S.x} ${S.y} `
+              + `C${S.x + lx} ${S.y + ly} ${E.x + lx} ${E.y - ly} ${E.x} ${E.y} `
+              + `C${E.x - lx * 0.4} ${E.y + ly * 0.4} ${b.x} ${b.m - gb * 0.5} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
     }
     /* Querformat (Bild-Karte rechts neben Body-Karte): unter den Karten durch (Mitte der Lücke
@@ -494,9 +498,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     if (schild && anzahl && !quer) {
       const b = rel(schild), o = rel(anzahl);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kb.bottom + kbild.top) / 2 - r0.top };
-      const g1 = m.y - b.m, g2 = o.t - m.y;
-      const d = `M${b.x} ${b.m} C${b.x} ${b.m + g1 * 0.6} ${m.x} ${m.y - g1 * 0.5} ${m.x} ${m.y} `
-              + `C${m.x} ${m.y + g2 * 0.6} ${o.x} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
+      /* Wellen: zwei S-Kurven, die jeweils nach links ausholen und von rechts ankommen. */
+      const g1 = m.y - b.m, g2 = o.t - m.y, w = 45;
+      const d = `M${b.x} ${b.m} C${b.x - w} ${b.m + g1 * 0.6} ${m.x + w} ${m.y - g1 * 0.5} ${m.x} ${m.y} `
+              + `C${m.x - w} ${m.y + g2 * 0.6} ${o.x + w} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
       liste.push({ key: `${id(schild)}>anzahl`, d });
     } else if (schild && anzahl) {
       const b = rel(schild), sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
