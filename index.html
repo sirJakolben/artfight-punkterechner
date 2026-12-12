@@ -109,6 +109,8 @@ const GRAFIKEN = {
   --schrift-dunkel: #1b1b1b;
   --schrift-hell: #ece6da;
   --leer: #262321;
+  --feld: 44px;      /* Punkte-Felder: überall gleich, quadratisch */
+  --zeichen: 26px;   /* + und × überall gleich groß */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
 }
@@ -151,8 +153,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
 .reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 14px; }
 .reihe { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
-.plus { width: 56px; margin: 6px 0; text-align: center; font-size: 34px; line-height: 1; }
-.badge { min-width: 52px; height: 48px; padding: 0 8px; border-radius: 14px; background: var(--badge); color: var(--schrift-dunkel); display: grid; place-items: center; font-size: 26px; }
+.plus { width: 56px; margin: 6px 0; text-align: center; font-size: var(--zeichen); line-height: 1; }
+.badge { flex: none; width: var(--feld); height: var(--feld); border-radius: 12px; background: var(--badge); color: var(--schrift-dunkel); display: grid; place-items: center; font-size: 22px; white-space: nowrap; }
+.reihe .badge, .body-kopf .badge { justify-self: center; }
 .segmente { display: flex; min-width: 0; margin: 0; padding: 0; border: 3px solid var(--rand); border-radius: 16px; overflow: hidden; background: var(--option); }
 .segment { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; font-size: 17px; color: var(--schrift-dunkel); cursor: pointer; hyphens: auto; overflow-wrap: break-word; }
 .segment + .segment { border-left: 2px solid var(--rand); }
@@ -203,10 +206,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .check:hover:not(.an) { background: #9db3bc; }
 .check:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: 2px; }
 /* Punkte-Reihe immer unten in der Karte */
-.bild-badges { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-.bild-badge { display: flex; align-items: center; gap: 4px; }
-.bild-badges .badge { min-width: 40px; padding: 0 6px; font-size: 22px; }
-.op { font-size: 24px; line-height: 1; }
+/* Punkte-Reihe: Zeichen und Felder abwechselnd mit gleichem Abstand → Zeichen genau mittig zwischen Feldern */
+.bild-badges { margin-top: auto; padding-top: 18px; max-width: 360px; display: flex; justify-content: space-between; align-items: center; }
+.op { flex: none; width: 12px; display: flex; justify-content: center; font-size: var(--zeichen); line-height: 1; }
 @media (max-width: 520px) {
   .check { hyphens: auto; }
   .segment { font-size: 16px; padding: 6px 4px; }
@@ -214,7 +216,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
 /* Ergebnis */
 .ergebnis { position: sticky; bottom: 0; z-index: 3; margin: 16px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--hg); }
-.ergebnis-innen { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px 8px 26px; border-radius: 999px; background: var(--badge); color: var(--schrift-dunkel); }
+.ergebnis-innen { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px 8px 26px; border-radius: 999px; background: var(--badge); color: var(--schrift-dunkel); cursor: pointer; }
+.ergebnis-innen:hover { background: #cfcfcf; }
 .gesamt { font-size: 28px; }
 .gesamt strong { font-weight: 400; font-size: 34px; }
 .formel { font-size: 15px; color: #4a4744; }
@@ -239,7 +242,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     <section class="karte karte-bild" id="karte-bild" aria-label="Pro Bild"></section>
   </main>
   <div class="ergebnis">
-    <div class="ergebnis-innen">
+    <div class="ergebnis-innen" title="Klicken zum Kopieren">
       <div>
         <div class="gesamt" id="gesamt"></div>
         <div class="formel" id="formel" aria-live="polite"></div>
@@ -405,9 +408,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       return `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span>${esc(s.anLabel)}</span></label>`;
     });
     const r = berechne(z);
-    const mal = wert => `<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(wert)}</div>`;
-    const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
-      .concat(mal(z.anzahl), mal(zahl(r.faktor)));
+    const zeichen = z => `<span class="op" aria-hidden="true">${z}</span>`;
+    const badges = r.bild.map(b => zeichen("+") + badge(zahl(b.punkte)))
+      .concat(zeichen("×") + badge(z.anzahl), zeichen("×") + badge(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
       ${leisten.join("")}
@@ -617,13 +620,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   });
 
   document.addEventListener("click", e => {
+    /* Klick irgendwo auf die Ergebnisleiste (auch auf das Kopier-Symbol) kopiert */
+    if (e.target.closest(".ergebnis-innen")) { kopiere(); return; }
     const t = e.target.closest("button");
     if (!t) return;
     if (t.dataset.tab) { z.tab = t.dataset.tab; render(); }
     else if (t.id === "weniger") { z.anzahl = Math.max(SCHEMA.anzahl.min, z.anzahl - 1); render(); }
     else if (t.id === "mehr") { z.anzahl = Math.min(SCHEMA.anzahl.max, z.anzahl + 1); render(); }
     else if (t.id === "reset") { z = neuerZustand(); render(); }
-    else if (t.id === "kopieren") kopiere();
   });
 
   /* Pfeiltasten zwischen Tabs */

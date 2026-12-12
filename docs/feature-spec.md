@@ -74,7 +74,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- Punkte-Badges: hellgrau, abgerundet, schwarze Zahl.
+- Punkte-Badges: hellgrau, abgerundet, schwarze Zahl; überall gleich: quadratisch 44 × 44px, Schrift 22px (CSS `--feld`). „+“ und „×“ überall 26px (`--zeichen`).
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
 - Keine Winter-Deko (E3).
 
@@ -104,10 +104,10 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform samt Rahmen wird orange; sonst hellgrau.
 - Darunter Background als waagerechte Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
 - Darunter drei einzelne Knöpfe nebeneinander, ohne Kästchen: Im Thema · mit Story · Friendly Fire; gewählt = orange.
-- Badges „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [N]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden).
+- Badges „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [N]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden). Zeichen und Felder abwechselnd mit gleichem Abstand (Zeichen genau mittig), Reihe max. 360px breit.
 
 ### U5 Ergebnisleiste
-- Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol.
+- Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
 - Klebt am unteren Rand (sticky), damit Gesamt immer sichtbar.
 
 ### U6 Layout nach Bildschirm
