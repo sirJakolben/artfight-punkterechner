@@ -82,7 +82,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
 - Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
-- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis.
+- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis. Vom gewählten Body-Schild weiter zur Mitte des Zählers (auch am PC).
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
@@ -91,7 +91,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Rechts: senkrechte Pille als Platzhalter-Figur, füllt sich von oben orange je nach Wahl (Head 20 %, Half Body 50 %, 3/4 Body 75 %, Fullbody 100 %).
 - Links: Kreis als Platzhalter für Chibi, Schild „Chibi“ darunter (Doppelpfeilform). Chibi gewählt → Kreis orange, Pille leer.
 - Platzhalter werden später durch Grafiken des Nutzers ersetzt (T5).
-- Unten: Badge „× N“ und Stepper „− N Charaktere +“, darunter Hinweis zu E4.
+- Unten: Badge „× N“ und Stepper „− N Charaktere +“ wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg); darunter Hinweis zu E4.
 
 ### U4 Karte „Pro Bild“
 - Eine Überschrift „Bild“; keine Einzelüberschriften.
