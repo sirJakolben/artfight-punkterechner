@@ -129,8 +129,11 @@ h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(
   .karte-bild { grid-column: 1 / -1; }
 }
 @media (min-width: 1100px) {
-  .karten { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .95fr); }
+  /* Querformat: alle Karten gleich breit und gleich hoch */
+  .karten { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
   .karte-bild { grid-column: auto; }
+  .karte-charakter { display: flex; flex-direction: column; }
+  .reihen { flex: 1; }
 }
 .karte { background: var(--karte); border-radius: 28px; padding: 16px; }
 h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--akzent); }
@@ -417,6 +420,22 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   const ZEICHNEN_MS = 550, AUSBLENDEN_MS = 1400;
   const linien = new Map();
 
+  /* Rechtwinkliger Weg durch die Punkte, Ecken als weiche Squircle-Kurven (Radius r). */
+  function eckig(punkte, r = 18) {
+    const p = punkte.filter((q, i) => i === 0 || Math.hypot(q.x - punkte[i - 1].x, q.y - punkte[i - 1].y) > 0.5);
+    let d = `M${p[0].x} ${p[0].y}`;
+    for (let i = 1; i < p.length - 1; i++) {
+      const a = p[i - 1], c = p[i], b = p[i + 1];
+      const l1 = Math.hypot(c.x - a.x, c.y - a.y), l2 = Math.hypot(b.x - c.x, b.y - c.y);
+      const rr = Math.min(r, l1 / 2, l2 / 2), k = 0.64;
+      const s = { x: c.x + (a.x - c.x) / l1 * rr, y: c.y + (a.y - c.y) / l1 * rr };
+      const e = { x: c.x + (b.x - c.x) / l2 * rr, y: c.y + (b.y - c.y) / l2 * rr };
+      d += ` L${s.x} ${s.y} C${s.x + (c.x - s.x) * k} ${s.y + (c.y - s.y) * k} ${e.x + (c.x - e.x) * k} ${e.y + (c.y - e.y) * k} ${e.x} ${e.y}`;
+    }
+    const z = p[p.length - 1];
+    return d + ` L${z.x} ${z.y}`;
+  }
+
   function verbindungen() {
     const r0 = $("#app").getBoundingClientRect();
     const rel = el => {
@@ -457,13 +476,16 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
        Charakter|Body) und von unten ins Body-Schild. */
     const kbild = $("#karte-bild").getBoundingClientRect();
     const quer = kbild.left >= kb.right - 1;
+    /* Querformat: Wege nur innerhalb der Kartenhöhe, eckig mit runden Ecken. Senkrecht nur in den
+       Lücken zwischen den Karten; waagerecht in die Body-Karte auf Höhe über dem ersten Schild
+       (frei von Kreis und Pille), dann hinter den Schildern senkrecht zum gewählten Schild. */
+    const spalte = document.querySelector(".pfosten-spalte");
+    const yOben = spalte ? rel(spalte).t + 13 : 0;
     if (letzte && schild && quer) {
-      const a = rel(letzte), b = rel(schild);
-      const u = { x: (kc.right + kb.left) / 2 - r0.left, y: Math.max(kc.bottom, kb.bottom) + 8 - r0.top };
-      const k = Math.max(30, (u.y - a.b) * 0.7);
-      const d = `M${a.x} ${a.b} C${a.x} ${a.b + k} ${u.x - 50} ${u.y} ${u.x} ${u.y} `
-              + `C${u.x + 50} ${u.y} ${b.x} ${b.m + (u.y - b.m) * 0.6} ${b.x} ${b.m}`;
-      liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
+      const a = rel(letzte), b = rel(schild), gx = (kc.right + kb.left) / 2 - r0.left, ya = a.b + 16;
+      liste.push({ key: `${id(letzte)}>${id(schild)}`, d: eckig([
+        { x: a.x, y: a.b }, { x: a.x, y: ya }, { x: gx, y: ya }, { x: gx, y: yOben }, { x: b.x, y: yOben }, { x: b.x, y: b.m }
+      ]) });
     }
     /* Body-Schild → Charakteranzahl (oben in der Bild-Karte).
        Bild-Karte darunter: nach unten, durch die Mitte der Lücke Body|Bild, von oben in den Zähler.
@@ -477,15 +499,12 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
               + `C${m.x} ${m.y + g2 * 0.6} ${o.x} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
       liste.push({ key: `${id(schild)}>anzahl`, d });
     } else if (schild && anzahl) {
-      const b = rel(schild), sp = rel(document.querySelector(".pfosten-spalte"));
-      const sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
-      const t = { x: sp.x, y: kb.top - 8 - r0.top };
-      const g = { x: (kb.right + kbild.left) / 2 - r0.left, y: t.y };
+      const b = rel(schild), sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
+      const gx = (kb.right + kbild.left) / 2 - r0.left;
       const s = { x: sr.left - r0.left, y: (sr.top + sr.bottom) / 2 - r0.top };
-      const d = `M${b.x} ${b.m} C${b.x} ${b.m - (b.m - t.y) * 0.5} ${t.x} ${t.y + 40} ${t.x} ${t.y} `
-              + `C${t.x} ${t.y - 30} ${g.x} ${g.y - 30} ${g.x} ${g.y} `
-              + `C${g.x} ${g.y + (s.y - g.y) * 0.7} ${s.x - 20} ${s.y} ${s.x} ${s.y}`;
-      liste.push({ key: `${id(schild)}>anzahl`, d });
+      liste.push({ key: `${id(schild)}>anzahl`, d: eckig([
+        { x: b.x, y: b.m }, { x: b.x, y: yOben }, { x: gx, y: yOben }, { x: gx, y: s.y }, { x: s.x, y: s.y }
+      ]) });
     }
     return liste;
   }

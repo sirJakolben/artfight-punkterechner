@@ -83,7 +83,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
 - **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis. Vom gewählten Body-Schild weiter nach unten, durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
-- **Pfad im Querformat:** Charakter-Karte nach unten → unter den Karten durch (Mitte Lücke Charakter|Body) → von unten ins gewählte Body-Schild → oben aus der Body-Karte raus → Lücke Body|Bild → von links in die Spitze des Zählers.
+- **Pfad im Querformat:** zwischen Karten rechtwinklig mit weichen Squircle-Ecken (r 18px), nie über/unter den Karten. Letzte Reihe → kurz runter → waagerecht in Lücke Charakter|Body → senkrecht auf Höhe über erstem Body-Schild → waagerecht zur Spalte des gewählten Schilds → senkrecht (hinter Schildern) zum Schild. Weiter: senkrecht hoch auf dieselbe Höhe → waagerecht in Lücke Body|Bild → senkrecht auf Zählerhöhe → waagerecht in die linke Zählerspitze.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
@@ -109,7 +109,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 |---|---|
 | < 700px (Handy) | Karten untereinander, links und rechts bis an den Bildschirmrand: Charakter → Body → Bild → Ergebnisleiste |
 | 700–1099px | Charakter + Body nebeneinander, Pro Bild darunter volle Breite (Empfehlung) |
-| ≥ 1100px (PC, Ziel 16:9) | Charakter · Body · Pro Bild nebeneinander, Ergebnisleiste darunter volle Breite |
+| ≥ 1100px (PC, Ziel 16:9) | Charakter · Body · Bild nebeneinander, alle gleich breit und gleich hoch; Ergebnisleiste darunter volle Breite |
 - Pfad-Linie zwischen Karten nur, wenn Body-Karte darunter liegt; nebeneinander keine Querlinie.
 
 ### U7 Allgemein
