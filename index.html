@@ -172,12 +172,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .anzahl { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: end; margin-top: 22px; }
 .anzahl-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .mal { font-size: 28px; line-height: 1; }
-.stepper { display: flex; height: 52px; }
-.stepper button { width: 64px; border: 0; background: var(--badge); color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
-.stepper .weniger { clip-path: polygon(0 50%, 22px 0, 100% 0, 100% 100%, 22px 100%); padding-left: 14px; }
-.stepper .mehr { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); padding-right: 14px; }
-.stepper button:focus-visible { background: var(--akzent); outline: none; }
-.stepper output { flex: 1; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; }
+/* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
+.stepper { display: flex; height: 52px; background: var(--badge); clip-path: polygon(0 50%, 24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%); }
+.stepper button { position: relative; z-index: 1; flex: none; width: 72px; border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
+.stepper .weniger { padding: 0 18px 0 6px; }
+.stepper .mehr { padding: 0 6px 0 18px; }
+.stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
+.stepper output { flex: 1; min-width: 0; margin: 0 -22px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
 .hinweis { margin: 10px 0 0; font-size: 15px; color: #bdb6aa; }
 
 /* Pro Bild */
@@ -452,6 +453,12 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const d = `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g1 * 0.9} ${m.x} ${m.y - g1 * 0.6} ${m.x} ${m.y} `
               + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
+    }
+    /* Body-Schild → Charakteranzahl (immer, auch am PC). */
+    const anzahl = document.querySelector(".stepper output");
+    if (schild && anzahl) {
+      const a = rel(schild), b = rel(anzahl);
+      liste.push({ key: `${id(schild)}>anzahl`, d: kurve(a, b, b.t, gewaehlte.length) });
     }
     return liste;
   }
