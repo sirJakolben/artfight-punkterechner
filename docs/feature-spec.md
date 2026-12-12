@@ -125,7 +125,8 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - **T4** Reine Rechenfunktion `berechne(zustand, schema)`; Badges, Ergebnisleiste und Kopiertext nutzen dieselbe Ausgabe. Für Tests als `window.Rechner` erreichbar.
 - **T5** Body-Grafiken in `grafiken/` als WebP (Ränder beschnitten; Mensch 223×640, Chibi 245×320), Pfade im Konfig-Block `GRAFIKEN` (Mensch: je Body-Option-id + `aus`; Chibi: `an`/`aus`). Austausch = Datei ersetzen. Werden beim Start vorgeladen.
 - **T6** Keine Dateien von fremden Servern (Schrift ist Systemschrift, Grafiken liegen im Repo) → offline und als Discord-Activity nutzbar.
-- **T7** Hosting: GitHub Pages aus `main` (Empfehlung; bei Free-Konto nur mit öffentlichem Repo).
+- **T7** Hosting: GitHub Pages aus `main`, Repo öffentlich: https://sirjakolben.github.io/artfight-punkterechner/
+- **T8** Discord-Activity: Konfig `DISCORD.clientId` (Application ID). Nur wenn gesetzt und URL-Parameter `frame_id` vorhanden: SDK `@discord/embedded-app-sdk@2.5.0` per dynamischem Import über URL-Mapping (`/.proxy/npm/…`, Fallback `/npm/…`), dann `new DiscordSDK(clientId).ready()`. Developer-Portal-Mappings: `/` → `sirjakolben.github.io/artfight-punkterechner`, `/npm` → `cdn.jsdelivr.net/npm`. Kopieren in Discord ungeprüft (Zwischenablage evtl. gesperrt → Fallback `prompt`).
 
 ## Testfälle (Rechnung)
 | # | Eingabe | erwartet |
@@ -143,7 +144,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ## Nicht-Ziele (erste Version)
 - Speichern von Angriffen, Ranglisten, Team-Gesamtstände
-- Server-/Discord-Anbindung, Bild-Upload
+- Server-/Bot-Anbindung (Posten in Kanal), Bild-Upload
 - Mehrsprachigkeit
 
 ## Entscheidungen (Nutzer, 12.12.2026)
@@ -157,6 +158,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 | E6 | Body-Figuren = Grafiken des Nutzers (12.12.2026 geliefert), ersetzen Platzhalter Pille/Kreis | — |
 | E7 | Anzahl multipliziert ganzes Bild; Friendly Fire aufs ganze Ergebnis; runden auf ganze Punkte | Q1, Q2 |
 | E8 | Kopiertext = eine Formelzeile (F8) | Q5 |
+| E9 | Repo öffentlich, GitHub Pages aktiv; Einbindung in Discord als Activity | Q9 |
 
 ## Offene Fragen
 | ID | Frage | Vorschlag (vorerst umgesetzt) |
@@ -165,4 +167,3 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 | Q6 | Namensfelder (F10) gewünscht? Nicht in Referenz | weglassen |
 | Q7 | Welches Team-Paar? (Schneesturm/Kaminfeuer · Arktis/Tannenwälder · Eisgeister/Weihnachtselfen) | Konfig-Default Schneesturm/Kaminfeuer |
 | Q8 | Schema 2026/27 = Schema 2025 oder Wertänderungen? | Werte aus Vorlage 2025 |
-| Q9 | Repo öffentlich machen für GitHub Pages? | offen |

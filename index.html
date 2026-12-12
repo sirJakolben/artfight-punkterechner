@@ -90,6 +90,14 @@ const SCHEMA = {
   anzahl: { min: 1, max: 20 }
 };
 
+/* Discord-Activity: Application ID aus dem Discord Developer Portal (öffentlich, kein Geheimnis).
+   Leer = keine Discord-Anbindung. Das SDK wird nur in Discord geladen, über die URL-Mapping-Regel
+   /npm → cdn.jsdelivr.net/npm im Developer Portal. */
+const DISCORD = {
+  clientId: "",
+  sdk: "npm/@discord/embedded-app-sdk@2.5.0/+esm"
+};
+
 /* Body-Grafiken (Ordner grafiken/). Mensch: ein Bild je Body-Option (Schlüssel = Options-id) + "aus".
    Chibi: "an" / "aus". Austauschen = Datei ersetzen oder Pfad hier ändern. */
 const GRAFIKEN = {
@@ -668,6 +676,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
   window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
+  /* In Discord (Activity): SDK laden und Discord melden, dass die App bereit ist. */
+  if (DISCORD.clientId && new URLSearchParams(location.search).has("frame_id")) {
+    import(`/.proxy/${DISCORD.sdk}`).catch(() => import(`/${DISCORD.sdk}`))
+      .then(({ DiscordSDK }) => new DiscordSDK(DISCORD.clientId).ready())
+      .catch(fehler => console.warn("Discord-SDK nicht geladen:", fehler));
+  }
+
   /* Grafiken vorladen, damit beim Umschalten nichts flackert */
   for (const gruppe of Object.values(GRAFIKEN)) for (const src of Object.values(gruppe)) new Image().src = src;
   renderTeams();
