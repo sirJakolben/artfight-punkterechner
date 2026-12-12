@@ -74,7 +74,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- Punkte-Badges: hellgrau, abgerundet, schwarze Zahl; überall gleich: quadratisch 44 × 44px, Schrift 22px (CSS `--feld`). „+“ und „×“ überall 26px (`--zeichen`).
+- Punkte-Badges: hellgrau, abgerundet, schwarze Zahl; überall gleich: quadratisch 48 × 48px, Schrift 24px (CSS `--feld`). „+“ und „×“ überall 29px (`--zeichen`).
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
 - Keine Winter-Deko (E3).
 
