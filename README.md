@@ -12,7 +12,7 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 12.12.2026: Eigene Referenzzeichnung fürs Handy-Layout eingearbeitet (Tabs Drawing/Painting/3D, Body-Wegweiser mit Silhouette, Charakter-Anzahl, Ergebnisleiste); am PC Karten nebeneinander.
 12.12.2026: Erste Version von `index.html` gebaut: alle Karten, Pfad-Linie, Handy- und PC-Layout, Kopieren als Formelzeile. Body-Figuren sind noch Platzhalter (Pille, Kreis). Rechnung mit 8 Testfällen geprüft. Offene Fragen stehen in der Spec.
 
-12.12.2026: Body-Grafiken (Mensch, Chibi) vom Nutzer eingebaut. Repo öffentlich, GitHub Pages aktiv, Discord-Activity-Anbindung vorbereitet (fehlt: Application ID).
+12.12.2026: Body-Grafiken (Mensch, Chibi) vom Nutzer eingebaut. Repo öffentlich, GitHub Pages aktiv, Discord-Activity-Anbindung mit Application ID 1581136509048848408.
 
 ## Weg und Quellen
 - Anforderungen und Schaubild des Punkteschemas 2025 vom Nutzer, Claude-Code-Sitzung `6406b88b-b231-4c31-976d-421c84afe960` (Projektstart).
@@ -28,5 +28,5 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 
 ## Nächste Schritte
 1. Offene Fragen klären (Team-Paar, Bedeutung „Im Thema“, Veröffentlichung).
-2. Discord-Activity im Developer Portal anlegen, Application ID in `index.html` (`DISCORD.clientId`) eintragen, auf dem Server installieren.
+2. Im Discord Developer Portal URL Mappings + Activity-Einstellungen setzen, App auf dem Server installieren.
 3. Auf echtem Handy und in Discord testen (v. a. Kopieren).
