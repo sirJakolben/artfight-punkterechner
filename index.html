@@ -312,19 +312,23 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
     const f = sc.bild.faktor, fAn = !!z.bild[f.id];
     const faktor = fAn ? f.faktor : 1;
-    const summe = charakter + bild.reduce((s, b) => s + b.punkte, 0);
-    const gesamt = Math.round(summe * anzahl * faktor);   // ganze Punkte, ,5 rundet auf
+    /* Anzahl gilt nur für die Charakterpunkte; Bild-Boni zählen einmal pro Bild. */
+    const summe = charakter * anzahl + bild.reduce((s, b) => s + b.punkte, 0);
+    const gesamt = Math.round(summe * faktor);   // ganze Punkte, ,5 rundet auf
     return { posten, charakter, summe, anzahl, vollstaendig, bild, faktor, gesamt };
   }
 
   const zahl = n => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(n);
 
-  /* Formel wie "(20+5+15+25+15+5) * 2 * 0,75"; Nullen und Faktoren 1 entfallen. */
+  /* Formel wie "((20+5+15+25) * 2 + 15 + 5) * 0,75": Charakter × Anzahl, dann Bild-Boni, dann Faktor.
+     Nullen und Faktoren 1 entfallen. */
   function formel(r) {
-    const teile = r.posten.map(p => p.punkte).concat(r.bild.map(b => b.punkte)).filter(Boolean);
+    const teile = r.posten.map(p => p.punkte).filter(Boolean);
+    const plus = r.bild.map(b => b.punkte).filter(Boolean);
     let s = `(${teile.length ? teile.join("+") : 0})`;
     if (r.anzahl !== 1) s += ` * ${r.anzahl}`;
-    if (r.faktor !== 1) s += ` * ${zahl(r.faktor)}`;
+    if (plus.length) s += " + " + plus.join(" + ");
+    if (r.faktor !== 1) s = (plus.length ? `(${s})` : s) + ` * ${zahl(r.faktor)}`;
     return s;
   }
 
@@ -410,8 +414,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     });
     const r = berechne(z);
     const zeichen = z => `<span class="op" aria-hidden="true">${z}</span>`;
-    const badges = r.bild.map(b => zeichen("+") + badge(zahl(b.punkte)))
-      .concat(zeichen("×") + badge(z.anzahl), zeichen("×") + badge(zahl(r.faktor)));
+    /* Reihenfolge wie die Rechnung: × Anzahl (nur Charakter), + Bild-Boni, × Faktor */
+    const badges = [zeichen("×") + badge(z.anzahl)]
+      .concat(r.bild.map(b => zeichen("+") + badge(zahl(b.punkte))), zeichen("×") + badge(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
       ${leisten.join("")}

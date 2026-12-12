@@ -37,9 +37,9 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 - Attack (Multiplikator): Normaler Angriff ×1 · Friendly Fire ×0,75
 
 ### S3 Gesamt
-`Gesamt = runden((Charakter + Background + Thema + Story) × Anzahl × Attack)`
+`Gesamt = runden((Charakter × Anzahl + Background + Thema + Story) × Attack)`
 - Charakter = Punkte des detailliertesten Charakters im Bild; alle Charaktere zählen gleich (E4).
-- Anzahl multipliziert das ganze Bild inkl. Background und Thema (E7).
+- Anzahl multipliziert nur die Charakterpunkte; Background, Thema, Story zählen einmal pro Bild (E12, ersetzt Teil von E7).
 - Runden auf ganze Punkte, ,5 aufrunden: 127,5 → 128 (E7).
 - Friendly Fire auf ganzes Ergebnis (aus Nutzerbeispiel E7; Q1 damit erledigt).
 
@@ -48,7 +48,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 |---|---|---|
 | F1 | Charakter-Karte: Tab wählen (Drawing/Painting/3D), dann je Reihe genau 1 Option; nur Reihen des Tabs sichtbar | entschieden |
 | F2 | Tab- oder Style-Wechsel setzt Auswahl in nicht mehr sichtbaren Reihen zurück; sichtbare Auswahl bleibt | Empfehlung |
-| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Bildpunkte × N; Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E7) |
+| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Charakterpunkte × N (Bild-Boni nicht); Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E12) |
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
 | F6 | Aufschlüsselung über Punkte-Badges: je Reihe Punkte der Auswahl, Body-Punkte, „× N“, Background „+X“, Thema „+X“, Attack „× 1 / × 0,75“; Formel in Ergebnisleiste | entschieden |
@@ -59,10 +59,12 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 
 ### F8 Kopiertext (E8)
 ```
-(20+5+15+25+15+5) * 2 * 0,75 = 128
+((15+5+15+15) * 2 + 15 + 5 + 5) * 0,75 = 94
 ```
-- Klammer: alle Einzelpunkte (Charakter-Reihen, Body, Background, Thema), ohne Nullen.
-- `* N` nur bei Anzahl ≠ 1, `* 0,75` nur bei Friendly Fire.
+- Klammer: Charakterpunkte (Reihen + Body), ohne Nullen; `* N` nur bei Anzahl ≠ 1.
+- Danach `+ Bild-Boni` (Background, Thema, Story), ohne Nullen.
+- `* 0,75` nur bei Friendly Fire; äußere Klammer nur, wenn Bild-Boni vorhanden.
+- Ursprüngliches Nutzerformat `(… ) * 2 * 0,75` mit allem in einer Klammer gilt nicht mehr (E12).
 - Unvollständig → Zusatz „ (unvollständig)“.
 
 ## Oberfläche
@@ -104,7 +106,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform samt Rahmen wird orange; sonst hellgrau.
 - Darunter Background als waagerechte Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
 - Darunter drei einzelne Knöpfe nebeneinander, ohne Kästchen: Im Thema · mit Story · Friendly Fire; gewählt = orange.
-- Badges „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [N]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden). Zeichen und Felder abwechselnd mit gleichem Abstand über die ganze Kartenbreite (vom ersten „+“ bis zum letzten Feld; Zeichen genau mittig).
+- Badges in Rechen-Reihenfolge „× [N]“ „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden). Zeichen und Felder abwechselnd mit gleichem Abstand über die ganze Kartenbreite (vom ersten Zeichen bis zum letzten Feld; Zeichen genau mittig).
 
 ### U5 Ergebnisleiste
 - Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
@@ -143,13 +145,14 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | 3 | Drawing: Rough Sketch + No Shading + Black & White + Head; ×1; kein BG; nicht im Thema | 10 |
 | 4 | 3D: 3D Clean + Textured + Fullbody | 75 (keine Shading-/Color-Reihe) |
 | 5 | Painting: Painting/Render + Color + Fullbody | 75 (keine Shading-Reihe) |
-| 6 | Drawing: Clean Sketch + Flat + Color + Half Body (50); ×2; Detailed BG; Im Thema; Friendly Fire | (15+5+15+15+15+5) * 2 * 0,75 = 105 |
+| 6 | Drawing: Clean Sketch + Flat + Color + Half Body (50); ×2; Detailed BG; Im Thema; Friendly Fire | ((15+5+15+15) * 2 + 15 + 5) * 0,75 = 90 |
 | 7 | Clean Sketch + Detailed + Greyscale + Half Body (45); ×1; Detailed BG; Friendly Fire | 60 × 0,75 = 45 |
-| 8 | Rough Sketch + No Shading + Greyscale + Half Body; ×3; Simple BG; Friendly Fire | (5+5+15+5) * 3 * 0,75 = 67,5 → 68 |
+| 8 | Rough Sketch + No Shading + Greyscale + Half Body; ×3; Simple BG; Friendly Fire | ((5+5+15) * 3 + 5) * 0,75 = 60 |
 | 9 | Drawing mit Shading gewählt → Tab 3D | Shading/Color weg, Texture-Reihe offen, Summe nur Style + Body |
 | 10 | Simple BG an, dann Detailed BG an | Simple aus, BG +15; Detailed abhaken → +0 |
 | 11 | wie 1 + mit Story | (25+5+15+25+5+5+5) = 85 |
-| 12 | wie 6 + mit Story | (15+5+15+15+15+5+5) * 2 * 0,75 = 112,5 → 113 |
+| 12 | wie 6 + mit Story | ((15+5+15+15) * 2 + 15 + 5 + 5) * 0,75 = 93,75 → 94 |
+| 13 | wie 1, ×5, Detailed BG, Im Thema, mit Story | (25+5+15+25) * 5 + 15 + 5 + 5 = 375 |
 
 ## Nicht-Ziele (erste Version)
 - Speichern von Angriffen, Ranglisten, Team-Gesamtstände
@@ -165,9 +168,10 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | E4 | Mehrere Charaktere werden gleich behandelt: der detaillierteste zählt × Anzahl | Q4 |
 | E5 | Pro-Bild-Optionen sind Checkboxen | — |
 | E6 | Body-Figuren = Grafiken des Nutzers (12.12.2026 geliefert), ersetzen Platzhalter Pille/Kreis | — |
-| E7 | Anzahl multipliziert ganzes Bild; Friendly Fire aufs ganze Ergebnis; runden auf ganze Punkte | Q1, Q2 |
+| E7 | Friendly Fire aufs ganze Ergebnis; runden auf ganze Punkte (Teil „Anzahl × ganzes Bild“ ersetzt durch E12) | Q1, Q2 |
 | E8 | Kopiertext = eine Formelzeile (F8) | Q5 |
 | E9 | Repo öffentlich, GitHub Pages aktiv; Einbindung in Discord als Activity | Q9 |
+| E12 | Anzahl nur × Charakterpunkte; Bild-Boni (Background, Thema, Story) einmal pro Bild (Nutzer 13.12.2026) | E7 (teilw.) |
 | E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
 | E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 
