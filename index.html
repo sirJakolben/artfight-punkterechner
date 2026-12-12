@@ -525,14 +525,15 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const kbild = $("#karte-bild").getBoundingClientRect();
     const quer = kbild.left >= kb.right - 1;
     /* Querformat: Wege nur innerhalb der Kartenhöhe, eckig mit runden Ecken. Senkrecht nur in den
-       Lücken zwischen den Karten; waagerecht in die Body-Karte auf Höhe über dem ersten Schild
-       (frei von Kreis und Pille), dann hinter den Schildern senkrecht zum gewählten Schild. */
+       Lücken zwischen den Karten. Hinein in die Body-Karte von unten (Höhe unter dem letzten Schild),
+       hinaus nach oben (Höhe über dem ersten Schild, frei von Figuren). */
     const spalte = document.querySelector(".pfosten-spalte");
     const yOben = spalte ? rel(spalte).t + 13 : 0;
+    const yUnten = spalte ? (rel(spalte).b + kb.bottom - r0.top) / 2 : 0;
     if (letzte && schild && quer) {
       const a = rel(letzte), b = rel(schild), gx = (kc.right + kb.left) / 2 - r0.left, ya = a.b + 16;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d: eckig([
-        { x: a.x, y: a.b }, { x: a.x, y: ya }, { x: gx, y: ya }, { x: gx, y: yOben }, { x: b.x, y: yOben }, { x: b.x, y: b.m }
+        { x: a.x, y: a.b }, { x: a.x, y: ya }, { x: gx, y: ya }, { x: gx, y: yUnten }, { x: b.x, y: yUnten }, { x: b.x, y: b.m }
       ]) });
     }
     /* Body-Schild → Charakteranzahl (oben in der Bild-Karte).
