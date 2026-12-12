@@ -82,10 +82,11 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
 - Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
-- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body) einen Kringel (Schleife), endet in Schildmitte. Vom gewählten Body-Schild weiter in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
+- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body) einen Kringel (Schleife), endet in Schildmitte. Nur bei gültiger Auswahl vom gewählten Body-Schild weiter in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
 - **Variation:** Kringel (Größe, Rundung, Lage) und Wellen (Ausholrichtung, Ausschlag, Mittelpunkt) je Verbindung verschieden; fester Pseudo-Zufall aus dem Verbindungsschlüssel → gleiche Auswahl = gleiche Form, kein Springen beim Größe-Ändern.
 - **Kringel-Drehrichtung:** nur von letzter Reihe abhängig, nicht vom Body: linke Option (Black & White / No Texture) → nach rechts, rechte Option (Color / Textured) → nach links, mittlere (Greyscale) → 50/50, einmal beim Auswählen gewürfelt.
 - **Weben:** Linie liegt über Head und 3/4 Body, unter Half Body und Fullbody (1./3. Schild unter, 2./4. über der Linie); Chibi-Figur, -Schild und Menschen-Figur über der Linie.
+- Linie Body → Zähler (alle Formate) nur bei gültiger Auswahl; wird die Auswahl unvollständig, blendet sie aus.
 - **Pfad im Querformat:** zwischen Karten rechtwinklig mit weichen Squircle-Ecken (r 18px), nie über/unter den Karten. Letzte Reihe → kurz runter → waagerecht in Lücke Charakter|Body → senkrecht runter auf Höhe unter letztem Body-Schild → waagerecht zur Spalte des gewählten Schilds → von unten senkrecht (durch Schilder webend) zum Schild. Weiter: senkrecht hoch auf Höhe über erstem Body-Schild → waagerecht in Lücke Body|Bild → senkrecht auf Zählerhöhe → waagerecht in die linke Zählerspitze.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
@@ -100,6 +101,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Eine Überschrift „Bild“; keine Einzelüberschriften.
 - 2×2 Checkboxen: links Simple / Detailed Background als verbundener Block (oben + unten rund, Mitte Trennstrich); rechts Im Thema und Friendly Fire untereinander, einzeln.
 - Zähler (Charakteranzahl) oben unter „Bild“, über den Checkboxen; in allen Formaten.
+- Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform des Zählers wird orange; sonst hellgrau.
 - Darunter Badges: „+ [BG]“ „+ [Thema]“ „× [N]“ „× [Faktor]“.
 
 ### U5 Ergebnisleiste

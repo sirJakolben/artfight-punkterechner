@@ -202,6 +202,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .stepper .weniger { padding: 0 18px 0 6px; }
 .stepper .mehr { padding: 0 6px 0 18px; }
 .stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
+/* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
+.stepper.gueltig { background: var(--akzent); }
+.stepper.gueltig button:hover, .stepper.gueltig button:focus-visible { color: #fff; }
 .stepper output { flex: 1; min-width: 0; margin: 0 -22px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
 .karte-bild .stepper { margin-top: 12px; }
 
@@ -406,7 +409,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   /* Charakteranzahl: immer oben in der Bild-Karte. */
   function stepper() {
-    return `<div class="stepper">
+    return `<div class="stepper${berechne(z).vollstaendig ? " gueltig" : ""}">
           <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger">−</button>
           <output aria-live="polite">${z.anzahl} ${z.anzahl === 1 ? "Charakter" : "Charaktere"}</output>
           <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr">+</button>
@@ -547,7 +550,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     /* Body-Schild → Charakteranzahl (oben in der Bild-Karte).
        Bild-Karte darunter: nach unten, durch die Mitte der Lücke Body|Bild, von oben in den Zähler.
        Querformat: oben aus der Body-Karte raus, durch die Lücke Body|Bild und von links in den Zähler. */
-    const anzahl = document.querySelector(".stepper output");
+    /* Body → Charakteranzahl nur bei gültiger (vollständiger) Auswahl */
+    const anzahl = berechne(z).vollstaendig ? document.querySelector(".stepper output") : null;
     if (schild && anzahl && !quer) {
       const b = rel(schild), o = rel(anzahl);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kb.bottom + kbild.top) / 2 - r0.top };
