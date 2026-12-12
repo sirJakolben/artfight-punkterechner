@@ -451,6 +451,19 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   }
   const zwischen = (r, a, b) => a + r() * (b - a);
 
+  /* Drehrichtung des Kringels hängt nur von der letzten Reihe ab: linke Option → nach rechts,
+     rechte Option → nach links, mittlere → einmal zufällig, bleibt bis zur nächsten Auswahl dort. */
+  const kringel = { option: null, seite: 1 };
+  function kringelSeite(el) {
+    const id = el.querySelector("input").id;
+    if (kringel.option !== id) {
+      const alle = [...el.parentElement.querySelectorAll(".segment")], i = alle.indexOf(el);
+      kringel.option = id;
+      kringel.seite = i === 0 ? 1 : i === alle.length - 1 ? -1 : (Math.random() < 0.5 ? 1 : -1);
+    }
+    return kringel.seite;
+  }
+
   function verbindungen() {
     const r0 = $("#app").getBoundingClientRect();
     const rel = el => {
@@ -483,7 +496,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       /* Kringel an der Verbindungsstelle: kubische Kurve mit gekreuztem Kontrollpolygon = Schleife.
          Form je Verbindung verschieden (Seite, Größe, Lage), aber fest pro Auswahl. */
       const key = `${id(letzte)}>${id(schild)}`, r = zufall(key);
-      const seite = r() < 0.5 ? 1 : -1;
+      const seite = kringelSeite(letzte);
       const lx = zwischen(r, 45, 75) * seite, ly = zwischen(r, 75, 115), h = zwischen(r, 11, 20), ox = zwischen(r, -30, 30);
       const S = { x: m.x + ox - 20 * seite, y: m.y - h }, E = { x: m.x + ox - 20 * seite, y: m.y + h };
       const ga = S.y - a.b, gb = b.m - E.y;
