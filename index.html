@@ -77,6 +77,7 @@ const SCHEMA = {
     }
   },
   bild: {
+    label: "Bild",
     summanden: [
       { id: "background", label: "Background", art: "auswahl", leerLabel: "NO Background", optionen: [
         { id: "simple",   label: "Simple Background",   punkte: 5 },
@@ -103,6 +104,7 @@ const SCHEMA = {
   --schrift-dunkel: #1b1b1b;
   --schrift-hell: #ece6da;
   --leer: #262321;
+  --ueberschrift: clamp(24px, 7.5vw, 30px);
   font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
 }
 * { box-sizing: border-box; }
@@ -128,19 +130,19 @@ h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(
   .karte-bild { grid-column: auto; }
 }
 .karte { background: var(--karte); border-radius: 28px; padding: 16px; }
-h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
+h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--akzent); }
 
 /* Charakter */
 .karte-charakter { background: none; padding: 0; }
 .tabs { display: flex; gap: 4px; }
-.tab { flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 12px 6px 10px; background: var(--tab-inaktiv); color: var(--akzent-matt); font-size: clamp(22px, 6vw, 30px); cursor: pointer; }
+.tab { flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 12px 6px 10px; background: var(--tab-inaktiv); color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
 .reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 14px; }
 .reihe { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
 .plus { width: 56px; margin: 6px 0; text-align: center; font-size: 34px; line-height: 1; }
 .badge { min-width: 52px; height: 48px; padding: 0 8px; border-radius: 14px; background: var(--badge); color: var(--schrift-dunkel); display: grid; place-items: center; font-size: 26px; }
-.segmente { display: flex; min-width: 0; margin: 0; padding: 0; border: 3px solid var(--rand); background: var(--option); }
+.segmente { display: flex; min-width: 0; margin: 0; padding: 0; border: 3px solid var(--rand); border-radius: 16px; overflow: hidden; background: var(--option); }
 .segment { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; font-size: 17px; color: var(--schrift-dunkel); cursor: pointer; hyphens: auto; overflow-wrap: break-word; }
 .segment + .segment { border-left: 2px solid var(--rand); }
 .segment.an { background: var(--akzent); }
@@ -149,13 +151,13 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
 .segment input, .schild input, .check input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* Body */
-.body-kopf { display: flex; align-items: center; gap: 14px; }
+.body-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
 .body-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, .65fr); gap: 10px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
 .kreis { width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--option); background: var(--leer); transition: background .25s, border-color .25s; }
 .kreis.an { background: var(--akzent); border-color: var(--akzent); }
 .pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
-.pfosten { position: absolute; left: 62%; top: 0; bottom: 0; width: 7px; border-radius: 4px; background: var(--option-dunkel); }
+.pfosten { position: absolute; left: 62%; top: 0; bottom: 0; width: 7px; border-radius: 4px; }
 .pfosten-fuellung { width: 100%; height: 0; border-radius: 4px; background: var(--akzent); transition: height .25s; }
 .schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; background: var(--option); color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
 .schild.an { background: var(--akzent); }
@@ -177,9 +179,14 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
 .hinweis { margin: 10px 0 0; font-size: 15px; color: #bdb6aa; }
 
 /* Pro Bild */
-.bild-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.bild-grid h2 { font-size: 26px; }
-.checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.bild-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.verbund, .schalter { display: flex; flex-direction: column; gap: 8px; }
+.verbund { gap: 0; border-radius: 16px; overflow: hidden; }
+.verbund .check, .schalter .check { flex: 1; }
+.verbund .check { border-radius: 0; }
+.verbund .check + .check { border-top: 2px solid var(--rand); }
+.verbund .check:has(input:focus-visible) { outline-offset: -5px; }
+.bild-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .check { position: relative; min-height: 50px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-radius: 16px; background: var(--option); color: var(--schrift-dunkel); font-size: 17px; line-height: 1.1; cursor: pointer; overflow-wrap: anywhere; }
 .check.an { background: var(--akzent); }
 .check:hover:not(.an) { background: #9db3bc; }
@@ -189,11 +196,7 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
 .bild-badge { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .op { font-size: 32px; line-height: 1; }
 @media (max-width: 520px) {
-  .karte-bild { padding: 14px 12px; }
-  .bild-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-  .bild-grid h2 { font-size: 22px; }
-  .check { padding: 6px 7px; gap: 6px; font-size: 15px; overflow-wrap: normal; hyphens: auto; }
-  .kasten { width: 18px; height: 18px; font-size: 15px; }
+  .check { overflow-wrap: normal; hyphens: auto; }
   .segment { font-size: 16px; padding: 6px 4px; }
 }
 
@@ -365,7 +368,7 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
     const kreise = stufe.optionen.filter(x => x.figur === "kreis");
     const pillen = stufe.optionen.filter(x => x.figur !== "kreis");
     $("#karte-body").innerHTML = `
-      <div class="body-kopf"><h2>${esc(stufe.label)}</h2>${badge(o ? o.punkte : null)}</div>
+      <div class="body-kopf">${badge(o ? o.punkte : null)}<h2>${esc(stufe.label)}</h2></div>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
         <div class="chibi-spalte">${fig.kreis}${kreise.map(k => schild(k, " schild-chibi")).join("")}</div>
         <div class="pfosten-spalte"><div class="pfosten"><div class="pfosten-fuellung" id="pfosten-fuellung"></div></div>${pillen.map(p => schild(p)).join("")}</div>
@@ -383,18 +386,19 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
   }
 
   function renderBild() {
-    const spalten = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor).map(s => {
-      const box = (key, wert, label, an) =>
-        `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${key}" data-bild="${s.id}" value="${wert}"${an ? " checked" : ""}><span class="kasten" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
-      const boxen = s.art === "auswahl"
-        ? s.optionen.map(o => box(o.id, o.id, o.label, z.bild[s.id] === o.id)).join("")
-        : box("an", "an", s.anLabel, !!z.bild[s.id]);
-      return `<div><h2>${esc(s.label)}</h2><div class="checks" role="group" aria-label="${esc(s.label)}">${boxen}</div></div>`;
-    });
+    const box = (s, key, label, an) =>
+      `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${key}" data-bild="${s.id}" value="${key}"${an ? " checked" : ""}><span class="kasten" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
+    const alle = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor);
+    /* Links: Auswahl-Gruppen verbunden; rechts: Schalter einzeln untereinander. */
+    const gruppen = alle.filter(s => s.art === "auswahl").map(s =>
+      `<div class="verbund" role="group" aria-label="${esc(s.label)}">${s.optionen.map(o => box(s, o.id, o.label, z.bild[s.id] === o.id)).join("")}</div>`);
+    const schalter = alle.filter(s => s.art === "schalter").map(s => box(s, "an", s.anLabel, !!z.bild[s.id]));
     const r = berechne(z);
     const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
       .concat(`<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(zahl(r.faktor))}</div>`);
-    $("#karte-bild").innerHTML = `<div class="bild-grid">${spalten.join("")}${badges.join("")}</div>`;
+    $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
+      <div class="bild-grid">${gruppen.join("")}<div class="schalter">${schalter.join("")}</div></div>
+      <div class="bild-badges">${badges.join("")}</div>`;
   }
 
   function renderErgebnis() {
@@ -405,7 +409,7 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
     f.textContent = formel(r) + (r.vollstaendig ? "" : " · unvollständig");
   }
 
-  function zeichnePfad() {
+  function zeichnePfad(animieren = false) {
     const app = $("#app"), svg = $("#pfad"), r0 = app.getBoundingClientRect();
     svg.setAttribute("width", r0.width);
     svg.setAttribute("height", r0.height);
@@ -413,9 +417,14 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
       const r = el.getBoundingClientRect();
       return { x: (r.left + r.right) / 2 - r0.left, t: r.top - r0.top, b: r.bottom - r0.top };
     };
+    /* Geschwungene S-Kurve: holt erst zur Gegenseite aus, schießt dann übers Ziel hinaus. */
+    let nr = 0;
     const kurve = (a, b) => {
-      const k = Math.max(20, (b.t - a.b) * 0.6);
-      return `M${a.x} ${a.b} C${a.x} ${a.b + k} ${b.x} ${b.t - k} ${b.x} ${b.t} `;
+      const g = b.t - a.b, dx = b.x - a.x;
+      const seite = dx === 0 ? (nr % 2 ? 1 : -1) : Math.sign(dx);
+      const schwung = Math.min(90, 45 + Math.abs(dx) * 0.5);
+      nr++;
+      return `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g * 0.95} ${b.x + seite * schwung} ${b.t - g * 0.95} ${b.x} ${b.t} `;
     };
     const gewaehlte = [...document.querySelectorAll(".reihe")].map(r => r.querySelector(".segment.an"));
     let d = "";
@@ -437,7 +446,17 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
       const a = rel(letzte), b = rel(ziel);
       if (b.t > a.b + 10) d += kurve(a, b);   // nur wenn Body-Karte darunter liegt
     }
-    $("#pfad-linie").setAttribute("d", d);
+    const linie = $("#pfad-linie");
+    if (linie.getAttribute("d") === d) return;
+    linie.setAttribute("d", d);
+    /* Linie neu einzeichnen, nur nach Auswahl (nicht beim Größe-Ändern). */
+    if (animieren && d && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const len = linie.getTotalLength();
+      linie.animate(
+        [{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }],
+        { duration: 750, easing: "cubic-bezier(.65, 0, .25, 1)" }
+      );
+    }
   }
 
   function render() {
@@ -448,7 +467,7 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
     renderBild();
     renderErgebnis();
     if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
-    requestAnimationFrame(zeichnePfad);
+    requestAnimationFrame(() => zeichnePfad(true));
   }
 
   /* ---------- Ereignisse ---------- */
@@ -506,7 +525,7 @@ h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
     kopiere.timer = setTimeout(renderErgebnis, 1600);
   }
 
-  new ResizeObserver(() => requestAnimationFrame(zeichnePfad)).observe($("#app"));
+  new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
   window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
   renderTeams();

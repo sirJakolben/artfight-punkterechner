@@ -72,7 +72,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Schrift überall Times New Roman (E2).
 - Hintergrund dunkles Warmgrau; Karten etwas heller, große Rundung.
 - Titel „Artfight Rechner“ oben links, Orange.
-- Überschriften (Tabs, „Body“, „Background“, „Thema“, „Attack“) in Orange.
+- Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
 - Punkte-Badges: hellgrau, abgerundet, schwarze Zahl.
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
@@ -80,20 +80,21 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U2 Karte „Charakter“ (Handy, von oben)
 - Tabs Drawing · Painting · 3D als Reiter oben in der Karte; aktiver Reiter verschmilzt mit Karte, inaktive gedimmt.
-- Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche).
+- Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
-- **Pfad-Linie:** geschwungene orange Linie von gewählter Option zur gewählten Option der nächsten Reihe, weiter in die Body-Karte bis zum Pfosten (bzw. Chibi-Kreis).
+- **Pfad-Linie:** stark geschwungene orange S-Kurve (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, weiter in die Body-Karte bis zum Pfosten (bzw. Chibi-Kreis). Zeichnet sich nach jeder Auswahl neu ein (0,75 s); aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
-- Überschrift „Body“ + Badge (Body-Punkte).
-- Mitte: Wegweiser-Schilder (Pfeil nach links) an senkrechtem Pfosten: Head, Half Body, 3/4 Body, Fullbody. Pfosten orange von oben bis zum gewählten Schild.
+- Badge (Body-Punkte) in derselben Spalte wie die Badges der Charakter-Karte, rechts daneben Überschrift „Body“.
+- Mitte: Wegweiser-Schilder (Pfeil nach links) an senkrechtem Pfosten: Head, Half Body, 3/4 Body, Fullbody. Pfosten nur sichtbar, wo gefüllt: orange von oben bis zum gewählten Schild.
 - Rechts: senkrechte Pille als Platzhalter-Figur, füllt sich von oben orange je nach Wahl (Head 20 %, Half Body 50 %, 3/4 Body 75 %, Fullbody 100 %).
 - Links: Kreis als Platzhalter für Chibi, Schild „Chibi“ darunter (Doppelpfeilform). Chibi gewählt → Kreis orange, Pille leer.
 - Platzhalter werden später durch Grafiken des Nutzers ersetzt (T5).
 - Unten: Badge „× N“ und Stepper „− N Charaktere +“, darunter Hinweis zu E4.
 
 ### U4 Karte „Pro Bild“
-- 3 Spalten mit Checkboxen: Background (Simple Background, Detailed Background) · Thema (Im Thema) · Attack (Friendly Fire).
+- Eine Überschrift „Bild“; keine Einzelüberschriften.
+- 2×2 Checkboxen: links Simple / Detailed Background als verbundener Block (oben + unten rund, Mitte Trennstrich); rechts Im Thema und Friendly Fire untereinander, einzeln.
 - Darunter Badges: „+ [BG]“ „+ [Thema]“ „× [Faktor]“.
 
 ### U5 Ergebnisleiste
