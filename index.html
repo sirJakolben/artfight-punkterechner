@@ -169,9 +169,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .pille-spalte { display: flex; justify-content: center; align-items: center; }
 .pille { width: min(62px, 100%); height: 240px; border-radius: 999px; border: 4px solid var(--option); background: var(--leer); overflow: hidden; }
 .pille-fuellung { height: 0; background: var(--akzent); transition: height .3s; }
-.anzahl { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: end; margin-top: 22px; }
-.anzahl-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.mal { font-size: 28px; line-height: 1; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { display: flex; height: 52px; background: var(--badge); clip-path: polygon(0 50%, 24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%); }
 .stepper button { position: relative; z-index: 1; flex: none; width: 72px; border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
@@ -376,15 +373,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         <div class="chibi-spalte">${fig.kreis}${kreise.map(k => schild(k, " schild-chibi")).join("")}</div>
         <div class="pfosten-spalte">${pillen.map(p => schild(p)).join("")}</div>
         <div class="pille-spalte">${fig.pille}</div>
-      </fieldset>
-      ${QUER.matches ? "" : `<div class="anzahl">
-        <div class="anzahl-badge"><span class="mal" aria-hidden="true">×</span>${badge(z.anzahl)}</div>
-        ${stepper()}
-      </div>`}`;
+      </fieldset>`;
   }
 
-  /* Charakteranzahl: Hochformat in der Body-Karte, Querformat (3 Karten nebeneinander) oben in der Bild-Karte. */
-  const QUER = matchMedia("(min-width: 1100px)");
+  /* Charakteranzahl: immer oben in der Bild-Karte. */
   function stepper() {
     return `<div class="stepper">
           <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger">−</button>
@@ -404,9 +396,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const r = berechne(z);
     const mal = wert => `<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(wert)}</div>`;
     const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
-      .concat(QUER.matches ? mal(z.anzahl) : [], mal(zahl(r.faktor)));
+      .concat(mal(z.anzahl), mal(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
-      ${QUER.matches ? stepper() : ""}
+      ${stepper()}
       <div class="bild-grid">${gruppen.join("")}<div class="schalter">${schalter.join("")}</div></div>
       <div class="bild-badges" style="grid-template-columns:repeat(${badges.length}, minmax(0, 1fr))">${badges.join("")}</div>`;
   }
@@ -461,10 +453,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
               + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
     }
-    /* Querformat (Zähler in Bild-Karte): unter den Karten durch (Mitte der Lücke Charakter|Body)
-       und von unten ins Body-Schild. */
-    const quer = !!document.querySelector("#karte-bild .stepper");
+    /* Querformat (Bild-Karte rechts neben Body-Karte): unter den Karten durch (Mitte der Lücke
+       Charakter|Body) und von unten ins Body-Schild. */
     const kbild = $("#karte-bild").getBoundingClientRect();
+    const quer = kbild.left >= kb.right - 1;
     if (letzte && schild && quer) {
       const a = rel(letzte), b = rel(schild);
       const u = { x: (kc.right + kb.left) / 2 - r0.left, y: Math.max(kc.bottom, kb.bottom) + 8 - r0.top };
@@ -473,13 +465,18 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
               + `C${u.x + 50} ${u.y} ${b.x} ${b.m + (u.y - b.m) * 0.6} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
     }
-    /* Body-Schild → Charakteranzahl. Hochformat: nach unten zum Zähler.
+    /* Body-Schild → Charakteranzahl (oben in der Bild-Karte).
+       Bild-Karte darunter: nach unten, durch die Mitte der Lücke Body|Bild, von oben in den Zähler.
        Querformat: oben aus der Body-Karte raus, durch die Lücke Body|Bild und von links in den Zähler. */
     const anzahl = document.querySelector(".stepper output");
     if (schild && anzahl && !quer) {
-      const a = rel(schild), b = rel(anzahl);
-      liste.push({ key: `${id(schild)}>anzahl`, d: kurve(a, b, b.t, gewaehlte.length) });
-    } else if (schild && quer) {
+      const b = rel(schild), o = rel(anzahl);
+      const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kb.bottom + kbild.top) / 2 - r0.top };
+      const g1 = m.y - b.m, g2 = o.t - m.y;
+      const d = `M${b.x} ${b.m} C${b.x} ${b.m + g1 * 0.6} ${m.x} ${m.y - g1 * 0.5} ${m.x} ${m.y} `
+              + `C${m.x} ${m.y + g2 * 0.6} ${o.x} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
+      liste.push({ key: `${id(schild)}>anzahl`, d });
+    } else if (schild && anzahl) {
       const b = rel(schild), sp = rel(document.querySelector(".pfosten-spalte"));
       const sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
       const t = { x: sp.x, y: kb.top - 8 - r0.top };
@@ -594,7 +591,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     kopiere.timer = setTimeout(renderErgebnis, 1600);
   }
 
-  QUER.addEventListener("change", render);
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
   window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
