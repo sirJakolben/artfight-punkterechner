@@ -47,7 +47,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 |---|---|---|
 | F1 | Charakter-Karte: Tab wählen (Drawing/Painting/3D), dann je Reihe genau 1 Option; nur Reihen des Tabs sichtbar | entschieden |
 | F2 | Tab- oder Style-Wechsel setzt Auswahl in nicht mehr sichtbaren Reihen zurück; sichtbare Auswahl bleibt | Empfehlung |
-| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Bildpunkte × N; Hinweis: detailliertesten Charakter eingeben | entschieden (E4, E7) |
+| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Bildpunkte × N; Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E7) |
 | F4 | Pro-Bild-Karte mit Checkboxen: Simple / Detailed Background (schließen sich aus, keine = NO Background), Im Thema, Friendly Fire | entschieden (E5) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
 | F6 | Aufschlüsselung über Punkte-Badges: je Reihe Punkte der Auswahl, Body-Punkte, „× N“, Background „+X“, Thema „+X“, Attack „× 1 / × 0,75“; Formel in Ergebnisleiste | entschieden |
@@ -82,7 +82,8 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
 - Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
-- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis. Vom gewählten Body-Schild weiter zur Mitte des Zählers (auch am PC).
+- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis. Vom gewählten Body-Schild weiter zur Mitte des Zählers.
+- **Pfad im Querformat:** Charakter-Karte nach unten → unter den Karten durch (Mitte Lücke Charakter|Body) → von unten ins gewählte Body-Schild → oben aus der Body-Karte raus → Lücke Body|Bild → von links in die Spitze des Zählers.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
@@ -91,12 +92,13 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Rechts: senkrechte Pille als Platzhalter-Figur, füllt sich von oben orange je nach Wahl (Head 20 %, Half Body 50 %, 3/4 Body 75 %, Fullbody 100 %).
 - Links: Kreis als Platzhalter für Chibi, Schild „Chibi“ darunter (Doppelpfeilform). Chibi gewählt → Kreis orange, Pille leer.
 - Platzhalter werden später durch Grafiken des Nutzers ersetzt (T5).
-- Unten: Badge „× N“ und Stepper „− N Charaktere +“ wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg); darunter Hinweis zu E4.
+- Unten: Badge „× N“ und Stepper „− N Charaktere +“ wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg). Im Querformat (U6) in der Bild-Karte statt hier.
 
 ### U4 Karte „Pro Bild“
 - Eine Überschrift „Bild“; keine Einzelüberschriften.
 - 2×2 Checkboxen: links Simple / Detailed Background als verbundener Block (oben + unten rund, Mitte Trennstrich); rechts Im Thema und Friendly Fire untereinander, einzeln.
 - Darunter Badges: „+ [BG]“ „+ [Thema]“ „× [Faktor]“.
+- Querformat (≥ 1100px): Zähler oben in der Bild-Karte (unter „Bild“), Badges „+ [BG]“ „+ [Thema]“ „× [N]“ „× [Faktor]“.
 
 ### U5 Ergebnisleiste
 - Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol.

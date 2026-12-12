@@ -179,7 +179,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .stepper .mehr { padding: 0 6px 0 18px; }
 .stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
 .stepper output { flex: 1; min-width: 0; margin: 0 -22px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
-.hinweis { margin: 10px 0 0; font-size: 15px; color: #bdb6aa; }
+.karte-bild .stepper { margin-top: 12px; }
 
 /* Pro Bild */
 .bild-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
@@ -377,15 +377,20 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         <div class="pfosten-spalte">${pillen.map(p => schild(p)).join("")}</div>
         <div class="pille-spalte">${fig.pille}</div>
       </fieldset>
-      <div class="anzahl">
+      ${QUER.matches ? "" : `<div class="anzahl">
         <div class="anzahl-badge"><span class="mal" aria-hidden="true">×</span>${badge(z.anzahl)}</div>
-        <div class="stepper">
+        ${stepper()}
+      </div>`}`;
+  }
+
+  /* Charakteranzahl: Hochformat in der Body-Karte, Querformat (3 Karten nebeneinander) oben in der Bild-Karte. */
+  const QUER = matchMedia("(min-width: 1100px)");
+  function stepper() {
+    return `<div class="stepper">
           <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger">−</button>
           <output aria-live="polite">${z.anzahl} ${z.anzahl === 1 ? "Charakter" : "Charaktere"}</output>
           <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr">+</button>
-        </div>
-      </div>
-      <p class="hinweis">Mehrere Charaktere im Bild: Gib den detailliertesten ein – das ganze Bild zählt dann × Anzahl.</p>`;
+        </div>`;
   }
 
   function renderBild() {
@@ -397,11 +402,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       `<div class="verbund" role="group" aria-label="${esc(s.label)}">${s.optionen.map(o => box(s, o.id, o.label, z.bild[s.id] === o.id)).join("")}</div>`);
     const schalter = alle.filter(s => s.art === "schalter").map(s => box(s, "an", s.anLabel, !!z.bild[s.id]));
     const r = berechne(z);
+    const mal = wert => `<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(wert)}</div>`;
     const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
-      .concat(`<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(zahl(r.faktor))}</div>`);
+      .concat(QUER.matches ? mal(z.anzahl) : [], mal(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
+      ${QUER.matches ? stepper() : ""}
       <div class="bild-grid">${gruppen.join("")}<div class="schalter">${schalter.join("")}</div></div>
-      <div class="bild-badges">${badges.join("")}</div>`;
+      <div class="bild-badges" style="grid-template-columns:repeat(${badges.length}, minmax(0, 1fr))">${badges.join("")}</div>`;
   }
 
   function renderErgebnis() {
@@ -454,11 +461,34 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
               + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
     }
-    /* Body-Schild → Charakteranzahl (immer, auch am PC). */
+    /* Querformat (Zähler in Bild-Karte): unter den Karten durch (Mitte der Lücke Charakter|Body)
+       und von unten ins Body-Schild. */
+    const quer = !!document.querySelector("#karte-bild .stepper");
+    const kbild = $("#karte-bild").getBoundingClientRect();
+    if (letzte && schild && quer) {
+      const a = rel(letzte), b = rel(schild);
+      const u = { x: (kc.right + kb.left) / 2 - r0.left, y: Math.max(kc.bottom, kb.bottom) + 8 - r0.top };
+      const k = Math.max(30, (u.y - a.b) * 0.7);
+      const d = `M${a.x} ${a.b} C${a.x} ${a.b + k} ${u.x - 50} ${u.y} ${u.x} ${u.y} `
+              + `C${u.x + 50} ${u.y} ${b.x} ${b.m + (u.y - b.m) * 0.6} ${b.x} ${b.m}`;
+      liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
+    }
+    /* Body-Schild → Charakteranzahl. Hochformat: nach unten zum Zähler.
+       Querformat: oben aus der Body-Karte raus, durch die Lücke Body|Bild und von links in den Zähler. */
     const anzahl = document.querySelector(".stepper output");
-    if (schild && anzahl) {
+    if (schild && anzahl && !quer) {
       const a = rel(schild), b = rel(anzahl);
       liste.push({ key: `${id(schild)}>anzahl`, d: kurve(a, b, b.t, gewaehlte.length) });
+    } else if (schild && quer) {
+      const b = rel(schild), sp = rel(document.querySelector(".pfosten-spalte"));
+      const sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
+      const t = { x: sp.x, y: kb.top - 8 - r0.top };
+      const g = { x: (kb.right + kbild.left) / 2 - r0.left, y: t.y };
+      const s = { x: sr.left - r0.left, y: (sr.top + sr.bottom) / 2 - r0.top };
+      const d = `M${b.x} ${b.m} C${b.x} ${b.m - (b.m - t.y) * 0.5} ${t.x} ${t.y + 40} ${t.x} ${t.y} `
+              + `C${t.x} ${t.y - 30} ${g.x} ${g.y - 30} ${g.x} ${g.y} `
+              + `C${g.x} ${g.y + (s.y - g.y) * 0.7} ${s.x - 20} ${s.y} ${s.x} ${s.y}`;
+      liste.push({ key: `${id(schild)}>anzahl`, d });
     }
     return liste;
   }
@@ -564,6 +594,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     kopiere.timer = setTimeout(renderErgebnis, 1600);
   }
 
+  QUER.addEventListener("change", render);
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
   window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
