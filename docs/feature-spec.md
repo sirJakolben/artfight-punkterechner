@@ -80,7 +80,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U2 Karte „Charakter“ (Handy, von oben)
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
-- Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
+- Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (ohne Außenrand, schwarze Trennstriche; nur äußere Ecken rund, Mitte verbunden; gilt auch für Background-Leiste).
 - Zwischen den Reihen „+“ links unter dem Badge.
 - **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body) einen Kringel (Schleife), endet in Schildmitte. Nur bei gültiger Auswahl vom gewählten Body-Schild weiter in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
 - **Variation:** Kringel (Größe, Rundung, Lage) und Wellen (Ausholrichtung, Ausschlag, Mittelpunkt) je Verbindung verschieden; fester Pseudo-Zufall aus dem Verbindungsschlüssel → gleiche Auswahl = gleiche Form, kein Springen beim Größe-Ändern.
