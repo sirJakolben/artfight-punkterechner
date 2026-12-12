@@ -121,6 +121,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 ### U7 Allgemein
 - Oberfläche Deutsch; Schema-Begriffe wie Vorlage 2025.
 - Optionen als Radio-Gruppen, Bild-Optionen als (versteckte) Checkboxen → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
+- Text in der ganzen App nicht markierbar (`user-select: none`, kein Lange-Drücken-Menü), damit Klicks nicht als Markieren enden.
 - Kopf nur Titel + Zurücksetzen; keine Event-/Team-Zeile (App neutral, wiederverwendbar; E10).
 - Body-Schilder: Schildform und Schrift getrennte Ebenen; Schrift immer über der Linie, auch wo die Linie über dem Schild liegt.
 
