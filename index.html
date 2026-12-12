@@ -438,6 +438,19 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     return d + ` L${z.x} ${z.y}`;
   }
 
+  /* Fester Pseudo-Zufall aus einem Text: gleiche Verbindung → gleiche Form. */
+  function zufall(text) {
+    let h = 2166136261;
+    for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return () => {
+      h = Math.imul(h ^ (h >>> 15), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+  }
+  const zwischen = (r, a, b) => a + r() * (b - a);
+
   function verbindungen() {
     const r0 = $("#app").getBoundingClientRect();
     const rel = el => {
@@ -467,14 +480,17 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     if (letzte && schild && kb.top >= kc.bottom - 1) {
       const a = rel(letzte), b = rel(schild);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top };
-      /* Kringel an der Verbindungsstelle: kubische Kurve mit gekreuztem Kontrollpolygon = Schleife. */
-      const lx = 60, ly = 95;
-      const S = { x: m.x - 20, y: m.y - 16 }, E = { x: m.x - 20, y: m.y + 16 };
+      /* Kringel an der Verbindungsstelle: kubische Kurve mit gekreuztem Kontrollpolygon = Schleife.
+         Form je Verbindung verschieden (Seite, Größe, Lage), aber fest pro Auswahl. */
+      const key = `${id(letzte)}>${id(schild)}`, r = zufall(key);
+      const seite = r() < 0.5 ? 1 : -1;
+      const lx = zwischen(r, 45, 75) * seite, ly = zwischen(r, 75, 115), h = zwischen(r, 11, 20), ox = zwischen(r, -30, 30);
+      const S = { x: m.x + ox - 20 * seite, y: m.y - h }, E = { x: m.x + ox - 20 * seite, y: m.y + h };
       const ga = S.y - a.b, gb = b.m - E.y;
       const d = `M${a.x} ${a.b} C${a.x} ${a.b + ga * 0.6} ${S.x - lx * 0.4} ${S.y - ly * 0.4} ${S.x} ${S.y} `
               + `C${S.x + lx} ${S.y + ly} ${E.x + lx} ${E.y - ly} ${E.x} ${E.y} `
               + `C${E.x - lx * 0.4} ${E.y + ly * 0.4} ${b.x} ${b.m - gb * 0.5} ${b.x} ${b.m}`;
-      liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
+      liste.push({ key, d });
     }
     /* Querformat (Bild-Karte rechts neben Body-Karte): unter den Karten durch (Mitte der Lücke
        Charakter|Body) und von unten ins Body-Schild. */
@@ -498,11 +514,16 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     if (schild && anzahl && !quer) {
       const b = rel(schild), o = rel(anzahl);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kb.bottom + kbild.top) / 2 - r0.top };
-      /* Wellen: zwei S-Kurven, die jeweils nach links ausholen und von rechts ankommen. */
-      const g1 = m.y - b.m, g2 = o.t - m.y, w = 45;
-      const d = `M${b.x} ${b.m} C${b.x - w} ${b.m + g1 * 0.6} ${m.x + w} ${m.y - g1 * 0.5} ${m.x} ${m.y} `
-              + `C${m.x - w} ${m.y + g2 * 0.6} ${o.x + w} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
-      liste.push({ key: `${id(schild)}>anzahl`, d });
+      /* Wellen: zwei S-Kurven; Ausholrichtung, Ausschlag und Mittelpunkt je Verbindung verschieden.
+         Übergang in der Mitte glatt (gleiche Richtung vor und nach dem Mittelpunkt). */
+      const key = `${id(schild)}>anzahl`, r = zufall(key);
+      const s1 = r() < 0.5 ? 1 : -1, s2 = r() < 0.5 ? 1 : -1;
+      const w1 = zwischen(r, 25, 65), w2 = zwischen(r, 25, 65);
+      const mm = { x: m.x + zwischen(r, -35, 35), y: m.y };
+      const g1 = mm.y - b.m, g2 = o.t - mm.y, f = (g2 * 0.6) / (g1 * 0.5);
+      const d = `M${b.x} ${b.m} C${b.x - s1 * w1} ${b.m + g1 * 0.6} ${mm.x + s1 * w1} ${mm.y - g1 * 0.5} ${mm.x} ${mm.y} `
+              + `C${mm.x - s1 * w1 * f} ${mm.y + g2 * 0.6} ${o.x + s2 * w2} ${o.t - g2 * 0.6} ${o.x} ${o.t}`;
+      liste.push({ key, d });
     } else if (schild && anzahl) {
       const b = rel(schild), sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
       const gx = (kb.right + kbild.left) / 2 - r0.left;
