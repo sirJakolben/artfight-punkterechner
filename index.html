@@ -206,8 +206,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .check:hover:not(.an) { background: #9db3bc; }
 .check:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: 2px; }
 /* Punkte-Reihe immer unten in der Karte */
-/* Punkte-Reihe: Zeichen und Felder abwechselnd mit gleichem Abstand → Zeichen genau mittig zwischen Feldern */
-.bild-badges { margin-top: auto; padding-top: 18px; max-width: 360px; display: flex; justify-content: space-between; align-items: center; }
+/* Punkte-Reihe: Zeichen und Felder abwechselnd, gleiche Abstände über die ganze Kartenbreite → Zeichen genau mittig */
+.bild-badges { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; }
 .op { flex: none; width: 12px; display: flex; justify-content: center; font-size: var(--zeichen); line-height: 1; }
 @media (max-width: 520px) {
   .check { hyphens: auto; }
