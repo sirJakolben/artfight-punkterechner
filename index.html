@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artfight Rechner</title>
+<meta name="description" content="Punkte für deinen Artfight-Angriff berechnen">
+<meta property="og:title" content="Artfight Rechner">
+<meta property="og:description" content="Punkte für deinen Artfight-Angriff berechnen">
+<meta name="theme-color" content="#2f2c2a">
+<script>
+/* =====================================================================
+   KONFIGURATION – Werte nur hier ändern, nicht im UI-Code weiter unten.
+   ===================================================================== */
+
+/* Teams: "aktiv" auf einen Schlüssel aus "paare" setzen. */
+const TEAMS = {
+  event: "Artfight 2026/27",
+  aktiv: "schneesturm-kaminfeuer",
+  paare: {
+    "schneesturm-kaminfeuer": [
+      { name: "Schneesturm", farbe: "#9fc9e8", icon: "❄️" },
+      { name: "Kaminfeuer", farbe: "#f08a3c", icon: "🔥" }
+    ],
+    "arktis-tannenwaelder": [
+      { name: "Arktis", farbe: "#bfe6f2", icon: "🧊" },
+      { name: "Tannenwälder", farbe: "#6fb07f", icon: "🌲" }
+    ],
+    "eisgeister-weihnachtselfen": [
+      { name: "Eisgeister", farbe: "#b3bfff", icon: "👻" },
+      { name: "Weihnachtselfen", farbe: "#e05a5a", icon: "🧝" }
+    ]
+  }
+};
+
+/* Punkteschema. "next" = welche Reihe nach dieser Option kommt (null = Ende).
+   Style-Optionen gehören über "tab" zu einem Reiter. */
+const SCHEMA = {
+  charakter: {
+    tabs: [
+      { id: "drawing", label: "Drawing" },
+      { id: "painting", label: "Painting" },
+      { id: "3d", label: "3D" }
+    ],
+    start: "style",
+    stufen: {
+      style: { label: "Style", optionen: [
+        { id: "rough-sketch",   label: "Rough Sketch",          tab: "drawing",  punkte: 5,  next: "shading" },
+        { id: "clean-sketch",   label: "Clean Sketch",          tab: "drawing",  punkte: 15, next: "shading" },
+        { id: "lineart",        label: "Lineart",               tab: "drawing",  punkte: 25, next: "shading" },
+        { id: "rough-painting", label: "Rough Painting/Render", tab: "painting", punkte: 20, next: "color" },
+        { id: "painting",       label: "Painting/Render",       tab: "painting", punkte: 35, next: "color" },
+        { id: "3d-rough",       label: "3D Rough",              tab: "3d",       punkte: 20, next: "texture" },
+        { id: "3d-clean",       label: "3D Clean",              tab: "3d",       punkte: 35, next: "texture" }
+      ]},
+      shading: { label: "Shading", optionen: [
+        { id: "no-shading",       label: "No Shading",       punkte: 0,  next: "color" },
+        { id: "flat-shading",     label: "Flat Shading",     punkte: 5,  next: "color" },
+        { id: "detailed-shading", label: "Detailed Shading", punkte: 10, next: "color" }
+      ]},
+      color: { label: "Color", optionen: [
+        { id: "black-white", label: "Black & White",                   punkte: 0,  next: "body" },
+        { id: "greyscale",   label: "Greyscale mit/ohne Akzentfarbe", punkte: 5,  next: "body" },
+        { id: "color",       label: "Color",                           punkte: 15, next: "body" }
+      ]},
+      texture: { label: "Texture", optionen: [
+        { id: "no-texture", label: "No Texture", punkte: 0,  next: "body" },
+        { id: "textured",   label: "Textured",   punkte: 15, next: "body" }
+      ]},
+      body: { label: "Body", darstellung: "wegweiser", optionen: [
+        { id: "head",          label: "Head",      punkte: 5,  figur: "pille", fuellung: 0.2,  next: null },
+        { id: "half-body",     label: "Half Body", punkte: 15, figur: "pille", fuellung: 0.5,  next: null },
+        { id: "three-quarter", label: "3/4 Body",  punkte: 20, figur: "pille", fuellung: 0.75, next: null },
+        { id: "fullbody",      label: "Fullbody",  punkte: 25, figur: "pille", fuellung: 1,    next: null },
+        { id: "chibi",         label: "Chibi",     punkte: 15, figur: "kreis",                 next: null }
+      ]}
+    }
+  },
+  bild: {
+    summanden: [
+      { id: "background", label: "Background", art: "auswahl", leerLabel: "NO Background", optionen: [
+        { id: "simple",   label: "Simple Background",   punkte: 5 },
+        { id: "detailed", label: "Detailed Background", punkte: 15 }
+      ]},
+      { id: "thema", label: "Thema", art: "schalter", anLabel: "Im Thema", ausLabel: "Nicht im Thema", punkte: 5 }
+    ],
+    faktor: { id: "attack", label: "Attack", art: "schalter", anLabel: "Friendly Fire", ausLabel: "Normaler Angriff", faktor: 0.75 }
+  },
+  anzahl: { min: 1, max: 20 }
+};
+</script>
+<style>
+:root {
+  --hg: #2f2c2a;
+  --karte: #3a3734;
+  --tab-inaktiv: #33302e;
+  --akzent: #f9ad55;
+  --akzent-matt: #b48452;
+  --option: #8ca4ae;
+  --option-dunkel: #5d6c73;
+  --badge: #d9d9d9;
+  --rand: #141414;
+  --schrift-dunkel: #1b1b1b;
+  --schrift-hell: #ece6da;
+  --leer: #262321;
+  font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--hg); color: var(--schrift-hell); }
+body { -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { position: relative; max-width: 1600px; margin: 0 auto; padding: 16px 12px 0; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(--akzent); }
+.teams { order: 3; flex-basis: 100%; margin: 0; font-size: 17px; }
+.reset { margin-left: auto; border: 1px solid var(--option-dunkel); background: none; color: var(--schrift-hell); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.reset:hover { border-color: var(--option); }
+
+.karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+@media (min-width: 700px) {
+  .karten { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .karte-bild { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .karten { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .95fr); }
+  .karte-bild { grid-column: auto; }
+}
+.karte { background: var(--karte); border-radius: 28px; padding: 16px; }
+h2 { margin: 0; font-weight: 400; font-size: 30px; color: var(--akzent); }
+
+/* Charakter */
+.karte-charakter { background: none; padding: 0; }
+.tabs { display: flex; gap: 4px; }
+.tab { flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 12px 6px 10px; background: var(--tab-inaktiv); color: var(--akzent-matt); font-size: clamp(22px, 6vw, 30px); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--karte); color: var(--akzent); }
+.tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
+.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 14px; }
+.reihe { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
+.plus { width: 56px; margin: 6px 0; text-align: center; font-size: 34px; line-height: 1; }
+.badge { min-width: 52px; height: 48px; padding: 0 8px; border-radius: 14px; background: var(--badge); color: var(--schrift-dunkel); display: grid; place-items: center; font-size: 26px; }
+.segmente { display: flex; min-width: 0; margin: 0; padding: 0; border: 3px solid var(--rand); background: var(--option); }
+.segment { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; font-size: 17px; color: var(--schrift-dunkel); cursor: pointer; hyphens: auto; overflow-wrap: break-word; }
+.segment + .segment { border-left: 2px solid var(--rand); }
+.segment.an { background: var(--akzent); }
+.segment:hover:not(.an) { background: #9db3bc; }
+.segment:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: -6px; }
+.segment input, .schild input, .check input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Body */
+.body-kopf { display: flex; align-items: center; gap: 14px; }
+.body-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, .65fr); gap: 10px; margin-top: 10px; }
+.chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
+.kreis { width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--option); background: var(--leer); transition: background .25s, border-color .25s; }
+.kreis.an { background: var(--akzent); border-color: var(--akzent); }
+.pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
+.pfosten { position: absolute; left: 62%; top: 0; bottom: 0; width: 7px; border-radius: 4px; background: var(--option-dunkel); }
+.pfosten-fuellung { width: 100%; height: 0; border-radius: 4px; background: var(--akzent); transition: height .25s; }
+.schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; background: var(--option); color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
+.schild.an { background: var(--akzent); }
+.schild:hover:not(.an) { background: #9db3bc; }
+.schild:has(input:focus-visible) span { text-decoration: underline 2px; }
+.schild-chibi { width: 100%; padding: 0 22px; justify-content: center; clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
+.pille-spalte { display: flex; justify-content: center; align-items: center; }
+.pille { width: min(62px, 100%); height: 240px; border-radius: 999px; border: 4px solid var(--option); background: var(--leer); overflow: hidden; }
+.pille-fuellung { height: 0; background: var(--akzent); transition: height .3s; }
+.anzahl { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: end; margin-top: 22px; }
+.anzahl-badge { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mal { font-size: 28px; line-height: 1; }
+.stepper { display: flex; height: 52px; }
+.stepper button { width: 64px; border: 0; background: var(--badge); color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
+.stepper .weniger { clip-path: polygon(0 50%, 22px 0, 100% 0, 100% 100%, 22px 100%); padding-left: 14px; }
+.stepper .mehr { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); padding-right: 14px; }
+.stepper button:focus-visible { background: var(--akzent); outline: none; }
+.stepper output { flex: 1; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; }
+.hinweis { margin: 10px 0 0; font-size: 15px; color: #bdb6aa; }
+
+/* Pro Bild */
+.bild-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bild-grid h2 { font-size: 26px; }
+.checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.check { position: relative; min-height: 50px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-radius: 16px; background: var(--option); color: var(--schrift-dunkel); font-size: 17px; line-height: 1.1; cursor: pointer; overflow-wrap: anywhere; }
+.check.an { background: var(--akzent); }
+.check:hover:not(.an) { background: #9db3bc; }
+.check:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: 2px; }
+.kasten { flex: none; width: 22px; height: 22px; border: 2px solid var(--rand); border-radius: 5px; background: #eef2f3; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.check.an .kasten::after { content: "✓"; }
+.bild-badge { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.op { font-size: 32px; line-height: 1; }
+@media (max-width: 520px) {
+  .karte-bild { padding: 14px 12px; }
+  .bild-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .bild-grid h2 { font-size: 22px; }
+  .check { padding: 6px 7px; gap: 6px; font-size: 15px; overflow-wrap: normal; hyphens: auto; }
+  .kasten { width: 18px; height: 18px; font-size: 15px; }
+  .segment { font-size: 16px; padding: 6px 4px; }
+}
+
+/* Ergebnis */
+.ergebnis { position: sticky; bottom: 0; z-index: 3; margin: 16px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--hg); }
+.ergebnis-innen { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px 8px 26px; border-radius: 999px; background: var(--badge); color: var(--schrift-dunkel); }
+.gesamt { font-size: 28px; }
+.gesamt strong { font-weight: 400; font-size: 34px; }
+.formel { font-size: 15px; color: #4a4744; }
+.formel.ok { color: #2d6a33; }
+.kopieren { flex: none; margin-left: auto; width: 54px; height: 54px; border: 0; border-radius: 50%; background: none; color: var(--schrift-dunkel); cursor: pointer; display: grid; place-items: center; }
+.kopieren:hover, .kopieren:focus-visible { background: #c4c4c4; outline: none; }
+
+/* Pfad-Linie */
+.pfad { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; overflow: visible; }
+.pfad path { fill: none; stroke: var(--akzent); stroke-width: 5; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1>Artfight Rechner</h1>
+    <p class="teams" id="teams"></p>
+    <button class="reset" id="reset" type="button">Zurücksetzen</button>
+  </header>
+  <main class="karten">
+    <section class="karte-charakter" id="karte-charakter" aria-label="Charakter"></section>
+    <section class="karte karte-body" id="karte-body" aria-label="Body"></section>
+    <section class="karte karte-bild" id="karte-bild" aria-label="Pro Bild"></section>
+  </main>
+  <div class="ergebnis">
+    <div class="ergebnis-innen">
+      <div>
+        <div class="gesamt" id="gesamt"></div>
+        <div class="formel" id="formel" aria-live="polite"></div>
+      </div>
+      <button class="kopieren" id="kopieren" type="button" aria-label="Ergebnis kopieren" title="Ergebnis kopieren">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </button>
+    </div>
+  </div>
+  <svg class="pfad" id="pfad" aria-hidden="true"><path id="pfad-linie" d=""/></svg>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Rechnung (reine Funktionen, lesen nur das Schema) ---------- */
+
+  const neuerZustand = (sc = SCHEMA) => ({ tab: sc.charakter.tabs[0].id, auswahl: {}, anzahl: 1, bild: {} });
+
+  function optionenVon(id, z, sc = SCHEMA) {
+    const c = sc.charakter, opt = c.stufen[id].optionen;
+    return id === c.start ? opt.filter(o => o.tab === z.tab) : opt;
+  }
+
+  function gewaehlt(id, z, sc = SCHEMA) {
+    return optionenVon(id, z, sc).find(o => o.id === z.auswahl[id]) || null;
+  }
+
+  /* Reihenfolge der sichtbaren Stufen: folgt "next" der gewählten (sonst ersten) Option. */
+  function kette(z, sc = SCHEMA) {
+    const ids = [];
+    let id = sc.charakter.start;
+    while (id && !ids.includes(id)) {
+      ids.push(id);
+      const opt = gewaehlt(id, z, sc) || optionenVon(id, z, sc)[0];
+      id = opt ? opt.next : null;
+    }
+    return ids;
+  }
+
+  function aufraeumen(z, sc = SCHEMA) {
+    const ids = kette(z, sc);
+    for (const k of Object.keys(z.auswahl)) {
+      if (!ids.includes(k) || !gewaehlt(k, z, sc)) delete z.auswahl[k];
+    }
+  }
+
+  function berechne(z, sc = SCHEMA) {
+    const posten = kette(z, sc).map(id => {
+      const o = gewaehlt(id, z, sc);
+      return { stufe: id, label: sc.charakter.stufen[id].label, option: o ? o.label : null, punkte: o ? o.punkte : 0 };
+    });
+    const charakter = posten.reduce((s, p) => s + p.punkte, 0);
+    const vollstaendig = posten.every(p => p.option);
+    const anzahl = z.anzahl;
+
+    const bild = sc.bild.summanden.map(s => {
+      if (s.art === "auswahl") {
+        const o = s.optionen.find(o => o.id === z.bild[s.id]);
+        return { id: s.id, label: s.label, option: o ? o.label : s.leerLabel, punkte: o ? o.punkte : 0 };
+      }
+      const an = !!z.bild[s.id];
+      return { id: s.id, label: s.label, option: an ? s.anLabel : s.ausLabel, punkte: an ? s.punkte : 0 };
+    });
+
+    const f = sc.bild.faktor, fAn = !!z.bild[f.id];
+    const faktor = fAn ? f.faktor : 1;
+    const summe = charakter + bild.reduce((s, b) => s + b.punkte, 0);
+    const gesamt = Math.round(summe * anzahl * faktor);   // ganze Punkte, ,5 rundet auf
+    return { posten, charakter, summe, anzahl, vollstaendig, bild, faktor, gesamt };
+  }
+
+  const zahl = n => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(n);
+
+  /* Formel wie "(20+5+15+25+15+5) * 2 * 0,75"; Nullen und Faktoren 1 entfallen. */
+  function formel(r) {
+    const teile = r.posten.map(p => p.punkte).concat(r.bild.map(b => b.punkte)).filter(Boolean);
+    let s = `(${teile.length ? teile.join("+") : 0})`;
+    if (r.anzahl !== 1) s += ` * ${r.anzahl}`;
+    if (r.faktor !== 1) s += ` * ${zahl(r.faktor)}`;
+    return s;
+  }
+
+  function kopierText(z, sc = SCHEMA) {
+    const r = berechne(z, sc);
+    return `${formel(r)} = ${r.gesamt}${r.vollstaendig ? "" : " (unvollständig)"}`;
+  }
+
+  /* ---------- Oberfläche ---------- */
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const C = SCHEMA.charakter;
+  let z = neuerZustand();
+
+  function badge(wert) {
+    return `<div class="badge">${wert === null ? "" : esc(wert)}</div>`;
+  }
+
+  function renderTeams() {
+    const [a, b] = TEAMS.paare[TEAMS.aktiv];
+    const t = x => `<span style="color:${esc(x.farbe)}">${esc(x.icon)} ${esc(x.name)}</span>`;
+    $("#teams").innerHTML = `${esc(TEAMS.event)} · ${t(a)} vs. ${t(b)}`;
+  }
+
+  function renderCharakter() {
+    const tabs = C.tabs.map(t => `<button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}" aria-selected="${t.id === z.tab}">${esc(t.label)}</button>`).join("");
+    const reihen = kette(z).filter(id => !C.stufen[id].darstellung).map(id => {
+      const o = gewaehlt(id, z);
+      const segmente = optionenVon(id, z).map(opt => {
+        const an = o && o.id === opt.id;
+        return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
+      }).join("");
+      return `<div class="reihe">${badge(o ? o.punkte : null)}<fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div>`;
+    });
+    $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join('<div class="plus" aria-hidden="true">+</div>')}<div class="plus" aria-hidden="true">+</div></div>`;
+  }
+
+  /* Platzhalter-Figuren (Pille, Kreis) – später durch Grafiken ersetzbar. */
+  function figuren(o) {
+    const fuellung = o && o.figur === "pille" ? o.fuellung : 0;
+    return {
+      kreis: `<div class="kreis${o && o.figur === "kreis" ? " an" : ""}"></div>`,
+      pille: `<div class="pille"><div class="pille-fuellung" style="height:${fuellung * 100}%"></div></div>`
+    };
+  }
+
+  function renderBody() {
+    const id = kette(z).find(k => C.stufen[k].darstellung === "wegweiser");
+    if (!id) { $("#karte-body").innerHTML = ""; return; }
+    const stufe = C.stufen[id], o = gewaehlt(id, z), fig = figuren(o);
+    const schild = (opt, extra = "") => {
+      const an = o && o.id === opt.id;
+      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
+    };
+    const kreise = stufe.optionen.filter(x => x.figur === "kreis");
+    const pillen = stufe.optionen.filter(x => x.figur !== "kreis");
+    $("#karte-body").innerHTML = `
+      <div class="body-kopf"><h2>${esc(stufe.label)}</h2>${badge(o ? o.punkte : null)}</div>
+      <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
+        <div class="chibi-spalte">${fig.kreis}${kreise.map(k => schild(k, " schild-chibi")).join("")}</div>
+        <div class="pfosten-spalte"><div class="pfosten"><div class="pfosten-fuellung" id="pfosten-fuellung"></div></div>${pillen.map(p => schild(p)).join("")}</div>
+        <div class="pille-spalte">${fig.pille}</div>
+      </fieldset>
+      <div class="anzahl">
+        <div class="anzahl-badge"><span class="mal" aria-hidden="true">×</span>${badge(z.anzahl)}</div>
+        <div class="stepper">
+          <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger">−</button>
+          <output aria-live="polite">${z.anzahl} ${z.anzahl === 1 ? "Charakter" : "Charaktere"}</output>
+          <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr">+</button>
+        </div>
+      </div>
+      <p class="hinweis">Mehrere Charaktere im Bild: Gib den detailliertesten ein – das ganze Bild zählt dann × Anzahl.</p>`;
+  }
+
+  function renderBild() {
+    const spalten = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor).map(s => {
+      const box = (key, wert, label, an) =>
+        `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${key}" data-bild="${s.id}" value="${wert}"${an ? " checked" : ""}><span class="kasten" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
+      const boxen = s.art === "auswahl"
+        ? s.optionen.map(o => box(o.id, o.id, o.label, z.bild[s.id] === o.id)).join("")
+        : box("an", "an", s.anLabel, !!z.bild[s.id]);
+      return `<div><h2>${esc(s.label)}</h2><div class="checks" role="group" aria-label="${esc(s.label)}">${boxen}</div></div>`;
+    });
+    const r = berechne(z);
+    const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
+      .concat(`<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(zahl(r.faktor))}</div>`);
+    $("#karte-bild").innerHTML = `<div class="bild-grid">${spalten.join("")}${badges.join("")}</div>`;
+  }
+
+  function renderErgebnis() {
+    const r = berechne(z);
+    $("#gesamt").innerHTML = `<strong>${r.gesamt}</strong> Punkte`;
+    const f = $("#formel");
+    f.classList.remove("ok");
+    f.textContent = formel(r) + (r.vollstaendig ? "" : " · unvollständig");
+  }
+
+  function zeichnePfad() {
+    const app = $("#app"), svg = $("#pfad"), r0 = app.getBoundingClientRect();
+    svg.setAttribute("width", r0.width);
+    svg.setAttribute("height", r0.height);
+    const rel = el => {
+      const r = el.getBoundingClientRect();
+      return { x: (r.left + r.right) / 2 - r0.left, t: r.top - r0.top, b: r.bottom - r0.top };
+    };
+    const kurve = (a, b) => {
+      const k = Math.max(20, (b.t - a.b) * 0.6);
+      return `M${a.x} ${a.b} C${a.x} ${a.b + k} ${b.x} ${b.t - k} ${b.x} ${b.t} `;
+    };
+    const gewaehlte = [...document.querySelectorAll(".reihe")].map(r => r.querySelector(".segment.an"));
+    let d = "";
+    for (let i = 0; i + 1 < gewaehlte.length; i++) {
+      if (gewaehlte[i] && gewaehlte[i + 1]) d += kurve(rel(gewaehlte[i]), rel(gewaehlte[i + 1]));
+    }
+
+    const schild = document.querySelector(".pfosten-spalte .schild.an");
+    const pfosten = document.querySelector(".pfosten");
+    const fuellung = $("#pfosten-fuellung");
+    if (fuellung && pfosten) {
+      const h = schild ? schild.getBoundingClientRect().top + schild.offsetHeight / 2 - pfosten.getBoundingClientRect().top : 0;
+      fuellung.style.height = `${Math.max(0, h)}px`;
+    }
+
+    const letzte = gewaehlte[gewaehlte.length - 1];
+    const ziel = schild ? pfosten : (document.querySelector(".schild-chibi.an") ? document.querySelector(".kreis") : null);
+    if (letzte && ziel) {
+      const a = rel(letzte), b = rel(ziel);
+      if (b.t > a.b + 10) d += kurve(a, b);   // nur wenn Body-Karte darunter liegt
+    }
+    $("#pfad-linie").setAttribute("d", d);
+  }
+
+  function render() {
+    const fokus = document.activeElement && document.activeElement.id;
+    aufraeumen(z);
+    renderCharakter();
+    renderBody();
+    renderBild();
+    renderErgebnis();
+    if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
+    requestAnimationFrame(zeichnePfad);
+  }
+
+  /* ---------- Ereignisse ---------- */
+
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.stufe) {
+      z.auswahl[t.dataset.stufe] = t.value;
+    } else if (t.dataset.bild) {
+      const s = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor).find(x => x.id === t.dataset.bild);
+      z.bild[s.id] = s.art === "auswahl" ? (t.checked ? t.value : null) : t.checked;
+    } else return;
+    render();
+  });
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.tab) { z.tab = t.dataset.tab; render(); }
+    else if (t.id === "weniger") { z.anzahl = Math.max(SCHEMA.anzahl.min, z.anzahl - 1); render(); }
+    else if (t.id === "mehr") { z.anzahl = Math.min(SCHEMA.anzahl.max, z.anzahl + 1); render(); }
+    else if (t.id === "reset") { z = neuerZustand(); render(); }
+    else if (t.id === "kopieren") kopiere();
+  });
+
+  /* Pfeiltasten zwischen Tabs */
+  document.addEventListener("keydown", e => {
+    const t = e.target;
+    if (!t.dataset || !t.dataset.tab || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const i = C.tabs.findIndex(x => x.id === t.dataset.tab);
+    const n = C.tabs[(i + (e.key === "ArrowRight" ? 1 : C.tabs.length - 1)) % C.tabs.length];
+    z.tab = n.id;
+    render();
+    document.getElementById(`tab-${n.id}`).focus();
+  });
+
+  async function kopiere() {
+    const text = kopierText(z);
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      ta.remove();
+    }
+    if (!ok) { window.prompt("Kopieren nicht möglich – Text hier markieren und kopieren:", text); return; }
+    const f = $("#formel");
+    f.textContent = "Kopiert!";
+    f.classList.add("ok");
+    clearTimeout(kopiere.timer);
+    kopiere.timer = setTimeout(renderErgebnis, 1600);
+  }
+
+  new ResizeObserver(() => requestAnimationFrame(zeichnePfad)).observe($("#app"));
+
+  window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
+  renderTeams();
+  render();
+})();
+</script>
+</body>
+</html>

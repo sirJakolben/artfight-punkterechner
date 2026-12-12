@@ -7,7 +7,8 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 
 ## Stand
 11.12.2026: Projekt angelegt, Feature-Spec geschrieben.
-12.12.2026: Eigene Referenzzeichnung fürs Handy-Layout eingearbeitet (Tabs Drawing/Painting/3D, Body-Wegweiser mit Silhouette, Charakter-Anzahl, Ergebnisleiste); am PC Karten nebeneinander. Noch kein Code, offene Fragen stehen in der Spec.
+12.12.2026: Eigene Referenzzeichnung fürs Handy-Layout eingearbeitet (Tabs Drawing/Painting/3D, Body-Wegweiser mit Silhouette, Charakter-Anzahl, Ergebnisleiste); am PC Karten nebeneinander.
+12.12.2026: Erste Version von `index.html` gebaut: alle Karten, Pfad-Linie, Handy- und PC-Layout, Kopieren als Formelzeile. Body-Figuren sind noch Platzhalter (Pille, Kreis). Rechnung mit 8 Testfällen geprüft. Offene Fragen stehen in der Spec.
 
 ## Weg und Quellen
 - Anforderungen und Schaubild des Punkteschemas 2025 vom Nutzer, Claude-Code-Sitzung `6406b88b-b231-4c31-976d-421c84afe960` (Projektstart).
@@ -16,11 +17,11 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 - Layout-Referenz Handy (eigene Zeichnung): [docs/referenz-handy.webp](docs/referenz-handy.webp)
 
 ## Aufbau
-- `index.html` – die App (folgt), eine einzige Datei ohne Build
+- `index.html` – die App, eine einzige Datei ohne Build; oben `TEAMS` und `SCHEMA` zum Anpassen
 - `docs/` – Spec und Vorlage
 - `CLAUDE.md` – Hinweise für Claude
 
 ## Nächste Schritte
-1. Offene Fragen (Q1–Q12 in der Spec) klären, v. a. Friendly-Fire-Berechnung, Rundung, gemischte Charaktere und Teamnamen.
-2. `index.html` nach Spec umsetzen.
-3. Auf dem Handy testen, ggf. über GitHub Pages veröffentlichen.
+1. Echte Grafiken für Body (Mensch, Chibi) einbauen.
+2. Offene Fragen klären (Team-Paar, Bedeutung „Im Thema“, Veröffentlichung).
+3. Auf echtem Handy testen, ggf. über GitHub Pages veröffentlichen.
