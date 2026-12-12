@@ -85,16 +85,15 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body) einen Kringel (Schleife), endet in Schildmitte. Vom gewählten Body-Schild weiter in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
 - **Variation:** Kringel (Größe, Rundung, Lage) und Wellen (Ausholrichtung, Ausschlag, Mittelpunkt) je Verbindung verschieden; fester Pseudo-Zufall aus dem Verbindungsschlüssel → gleiche Auswahl = gleiche Form, kein Springen beim Größe-Ändern.
 - **Kringel-Drehrichtung:** nur von letzter Reihe abhängig, nicht vom Body: linke Option (Black & White / No Texture) → nach rechts, rechte Option (Color / Textured) → nach links, mittlere (Greyscale) → 50/50, einmal beim Auswählen gewürfelt.
-- **Weben:** Linie liegt über Head und 3/4 Body, unter Half Body und Fullbody (1./3. Schild unter, 2./4. über der Linie); Chibi-Kreis und -Schild über der Linie.
+- **Weben:** Linie liegt über Head und 3/4 Body, unter Half Body und Fullbody (1./3. Schild unter, 2./4. über der Linie); Chibi-Figur, -Schild und Menschen-Figur über der Linie.
 - **Pfad im Querformat:** zwischen Karten rechtwinklig mit weichen Squircle-Ecken (r 18px), nie über/unter den Karten. Letzte Reihe → kurz runter → waagerecht in Lücke Charakter|Body → senkrecht auf Höhe über erstem Body-Schild → waagerecht zur Spalte des gewählten Schilds → senkrecht (hinter Schildern) zum Schild. Weiter: senkrecht hoch auf dieselbe Höhe → waagerecht in Lücke Body|Bild → senkrecht auf Zählerhöhe → waagerecht in die linke Zählerspitze.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
 - Badge (Body-Punkte) in derselben Spalte wie die Badges der Charakter-Karte, rechts daneben Überschrift „Body“.
 - Mitte: Wegweiser-Schilder (Pfeil nach links) untereinander: Head, Half Body, 3/4 Body, Fullbody. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
-- Rechts: senkrechte Pille als Platzhalter-Figur, füllt sich von oben orange je nach Wahl (Head 20 %, Half Body 50 %, 3/4 Body 75 %, Fullbody 100 %).
-- Links: Kreis als Platzhalter für Chibi, Schild „Chibi“ darunter (Doppelpfeilform). Chibi gewählt → Kreis orange, Pille leer.
-- Platzhalter werden später durch Grafiken des Nutzers ersetzt (T5).
+- Rechts: Menschen-Figur (Nutzergrafik): gewählter Bereich orange (Head, Half Body, 3/4 Body, Fullbody je eigenes Bild), sonst dunkel.
+- Links: Chibi-Figur (Nutzergrafik) über Schild „Chibi“ (Doppelpfeilform). Chibi gewählt → Chibi orange mit Gesicht, Mensch dunkel.
 - (verschoben) Stepper „− N Charaktere +“ steht in der Bild-Karte (U4); Form wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg).
 
 ### U4 Karte „Pro Bild“
@@ -120,12 +119,12 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Optionen als Radio-Gruppen, Checkboxen echt → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
 
 ## Technik
-- **T1** Eine Datei `index.html`, Vanilla HTML/CSS/JS, kein Build, kein Framework, kein Backend, kein Login.
+- **T1** `index.html` + Ordner `grafiken/` (Body-Bilder), Vanilla HTML/CSS/JS, kein Build, kein Framework, kein Backend, kein Login.
 - **T2** Am Dateianfang zwei Datenblöcke, getrennt von UI-Code: `TEAMS` (Paare, aktives Paar) und `SCHEMA`. Werte ändern = nur diese Blöcke editieren.
 - **T3** `SCHEMA`: Stufen mit Optionen; `next` pro Option bildet den Pfad-Graphen; Style-Optionen tragen `tab`; Body-Stufe hat `darstellung: "wegweiser"`, Body-Optionen tragen `figur` + `fuellung`. UI und Rechnung lesen nur `SCHEMA`.
 - **T4** Reine Rechenfunktion `berechne(zustand, schema)`; Badges, Ergebnisleiste und Kopiertext nutzen dieselbe Ausgabe. Für Tests als `window.Rechner` erreichbar.
-- **T5** Platzhalter-Figuren (Pille, Kreis) in eigener Funktion; Austausch gegen Grafiken ohne Änderung an Rechnung.
-- **T6** Keine externen Dateien (Schrift ist Systemschrift) → offline und als Discord-Activity nutzbar.
+- **T5** Body-Grafiken in `grafiken/` als WebP (Ränder beschnitten; Mensch 223×640, Chibi 245×320), Pfade im Konfig-Block `GRAFIKEN` (Mensch: je Body-Option-id + `aus`; Chibi: `an`/`aus`). Austausch = Datei ersetzen. Werden beim Start vorgeladen.
+- **T6** Keine Dateien von fremden Servern (Schrift ist Systemschrift, Grafiken liegen im Repo) → offline und als Discord-Activity nutzbar.
 - **T7** Hosting: GitHub Pages aus `main` (Empfehlung; bei Free-Konto nur mit öffentlichem Repo).
 
 ## Testfälle (Rechnung)
@@ -155,7 +154,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 | E3 | Keine Winter-Deko; Akzent Orange wie Zeichnung | Q10 |
 | E4 | Mehrere Charaktere werden gleich behandelt: der detaillierteste zählt × Anzahl | Q4 |
 | E5 | Pro-Bild-Optionen sind Checkboxen | — |
-| E6 | Body-Figuren vorerst Platzhalter (Pille, Kreis); echte Grafiken folgen vom Nutzer | — |
+| E6 | Body-Figuren = Grafiken des Nutzers (12.12.2026 geliefert), ersetzen Platzhalter Pille/Kreis | — |
 | E7 | Anzahl multipliziert ganzes Bild; Friendly Fire aufs ganze Ergebnis; runden auf ganze Punkte | Q1, Q2 |
 | E8 | Kopiertext = eine Formelzeile (F8) | Q5 |
 

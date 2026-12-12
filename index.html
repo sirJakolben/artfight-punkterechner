@@ -68,11 +68,11 @@ const SCHEMA = {
         { id: "textured",   label: "Textured",   punkte: 15, next: "body" }
       ]},
       body: { label: "Body", darstellung: "wegweiser", optionen: [
-        { id: "head",          label: "Head",      punkte: 5,  figur: "pille", fuellung: 0.2,  next: null },
-        { id: "half-body",     label: "Half Body", punkte: 15, figur: "pille", fuellung: 0.5,  next: null },
-        { id: "three-quarter", label: "3/4 Body",  punkte: 20, figur: "pille", fuellung: 0.75, next: null },
-        { id: "fullbody",      label: "Fullbody",  punkte: 25, figur: "pille", fuellung: 1,    next: null },
-        { id: "chibi",         label: "Chibi",     punkte: 15, figur: "kreis",                 next: null }
+        { id: "head",          label: "Head",      punkte: 5,  figur: "mensch", next: null },
+        { id: "half-body",     label: "Half Body", punkte: 15, figur: "mensch", next: null },
+        { id: "three-quarter", label: "3/4 Body",  punkte: 20, figur: "mensch", next: null },
+        { id: "fullbody",      label: "Fullbody",  punkte: 25, figur: "mensch", next: null },
+        { id: "chibi",         label: "Chibi",     punkte: 15, figur: "chibi",  next: null }
       ]}
     }
   },
@@ -88,6 +88,22 @@ const SCHEMA = {
     faktor: { id: "attack", label: "Attack", art: "schalter", anLabel: "Friendly Fire", ausLabel: "Normaler Angriff", faktor: 0.75 }
   },
   anzahl: { min: 1, max: 20 }
+};
+
+/* Body-Grafiken (Ordner grafiken/). Mensch: ein Bild je Body-Option (Schlüssel = Options-id) + "aus".
+   Chibi: "an" / "aus". Austauschen = Datei ersetzen oder Pfad hier ändern. */
+const GRAFIKEN = {
+  mensch: {
+    aus:             "grafiken/mensch-aus.webp",
+    head:            "grafiken/mensch-head.webp",
+    "half-body":     "grafiken/mensch-half-body.webp",
+    "three-quarter": "grafiken/mensch-three-quarter.webp",
+    fullbody:        "grafiken/mensch-fullbody.webp"
+  },
+  chibi: {
+    aus: "grafiken/chibi-aus.webp",
+    an:  "grafiken/chibi-an.webp"
+  }
 };
 </script>
 <style>
@@ -159,10 +175,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
 /* Body */
 .body-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
-.body-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, .65fr); gap: 10px; margin-top: 10px; }
+.body-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr) minmax(0, .8fr); gap: 10px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
-.kreis { position: relative; z-index: 1; width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--option); background: var(--leer); transition: background .25s, border-color .25s; }
-.kreis.an { background: var(--akzent); border-color: var(--akzent); }
+.figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; }
 .pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
 .schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; background: var(--option); color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
 .schild.an { background: var(--akzent); }
@@ -171,9 +186,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: 0; }
 .schild-chibi { width: 100%; padding: 0 22px; justify-content: center; clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
-.pille-spalte { display: flex; justify-content: center; align-items: center; }
-.pille { width: min(62px, 100%); height: 240px; border-radius: 999px; border: 4px solid var(--option); background: var(--leer); overflow: hidden; }
-.pille-fuellung { height: 0; background: var(--akzent); transition: height .3s; }
+.mensch-spalte { display: flex; justify-content: center; align-items: center; }
+.figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { display: flex; height: 52px; background: var(--badge); clip-path: polygon(0 50%, 24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%); }
 .stepper button { position: relative; z-index: 1; flex: none; width: 72px; border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
@@ -353,12 +367,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join('<div class="plus" aria-hidden="true">+</div>')}<div class="plus" aria-hidden="true">+</div></div>`;
   }
 
-  /* Platzhalter-Figuren (Pille, Kreis) – später durch Grafiken ersetzbar. */
+  /* Body-Figuren aus GRAFIKEN: Mensch zeigt den gewählten Bereich orange, Chibi wird orange, wenn gewählt. */
   function figuren(o) {
-    const fuellung = o && o.figur === "pille" ? o.fuellung : 0;
+    const mensch = o && o.figur === "mensch" ? GRAFIKEN.mensch[o.id] || GRAFIKEN.mensch.aus : GRAFIKEN.mensch.aus;
+    const chibi = o && o.figur === "chibi" ? GRAFIKEN.chibi.an : GRAFIKEN.chibi.aus;
     return {
-      kreis: `<div class="kreis${o && o.figur === "kreis" ? " an" : ""}"></div>`,
-      pille: `<div class="pille"><div class="pille-fuellung" style="height:${fuellung * 100}%"></div></div>`
+      chibi: `<img class="figur-chibi" src="${chibi}" alt="">`,
+      mensch: `<img class="figur-mensch" src="${mensch}" alt="">`
     };
   }
 
@@ -370,14 +385,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const an = o && o.id === opt.id;
       return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
     };
-    const kreise = stufe.optionen.filter(x => x.figur === "kreis");
-    const pillen = stufe.optionen.filter(x => x.figur !== "kreis");
+    const chibis = stufe.optionen.filter(x => x.figur === "chibi");
+    const menschen = stufe.optionen.filter(x => x.figur !== "chibi");
     $("#karte-body").innerHTML = `
       <div class="body-kopf">${badge(o ? o.punkte : null)}<h2>${esc(stufe.label)}</h2></div>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
-        <div class="chibi-spalte">${fig.kreis}${kreise.map(k => schild(k, " schild-chibi")).join("")}</div>
-        <div class="pfosten-spalte">${pillen.map(p => schild(p)).join("")}</div>
-        <div class="pille-spalte">${fig.pille}</div>
+        <div class="chibi-spalte">${fig.chibi}${chibis.map(k => schild(k, " schild-chibi")).join("")}</div>
+        <div class="pfosten-spalte">${menschen.map(p => schild(p)).join("")}</div>
+        <div class="mensch-spalte">${fig.mensch}</div>
       </fieldset>`;
   }
 
@@ -652,6 +667,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
   window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
+  /* Grafiken vorladen, damit beim Umschalten nichts flackert */
+  for (const gruppe of Object.values(GRAFIKEN)) for (const src of Object.values(gruppe)) new Image().src = src;
   renderTeams();
   render();
 })();
