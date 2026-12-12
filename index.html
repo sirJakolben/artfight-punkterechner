@@ -411,7 +411,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   /* Pfad-Linie: jede Verbindung ist ein eigenes <path>, Schlüssel = "Option>Option".
      Bleibt eine Verbindung gleich, bleibt ihr Pfad stehen; weggefallene blenden aus,
      neue zeichnen sich nacheinander von oben nach unten. */
-  const ZEICHNEN_MS = 550, AUSBLENDEN_MS = 2000;
+  const ZEICHNEN_MS = 550, AUSBLENDEN_MS = 1400;
   const linien = new Map();
 
   function verbindungen() {
@@ -434,14 +434,21 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const a = gewaehlte[i], b = gewaehlte[i + 1];
       if (a && b) liste.push({ key: `${id(a)}>${id(b)}`, d: kurve(rel(a), rel(b), rel(b).t, i) });
     }
-    /* Letzte Reihe → angeklicktes Body-Schild (Linie endet in der Schildmitte, läuft hinter anderen Schildern).
+    /* Letzte Reihe → angeklicktes Body-Schild. Führt immer durch die Mitte der Lücke zwischen
+       den Karten (senkrecht), dann zum Schild; endet in der Schildmitte, läuft hinter anderen Schildern.
        Nur wenn die Body-Karte unter der Charakter-Karte liegt. */
     const letzte = gewaehlte[gewaehlte.length - 1];
     const schild = document.querySelector("#karte-body .schild.an");
-    const untereinander = $("#karte-body").getBoundingClientRect().top >= $("#karte-charakter").getBoundingClientRect().bottom - 1;
-    if (letzte && schild && untereinander) {
-      const a = rel(letzte), b = rel(schild);
-      liste.push({ key: `${id(letzte)}>${id(schild)}`, d: kurve(a, b, b.m, gewaehlte.length - 1) });
+    const kc = $("#karte-charakter").getBoundingClientRect(), kb = $("#karte-body").getBoundingClientRect();
+    if (letzte && schild && kb.top >= kc.bottom - 1) {
+      const a = rel(letzte), b = rel(schild), i = gewaehlte.length - 1;
+      const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top };
+      const g1 = m.y - a.b, g2 = b.m - m.y, dx = m.x - a.x;
+      const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
+      const schwung = Math.min(90, 45 + Math.abs(dx) * 0.5);
+      const d = `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g1 * 0.9} ${m.x} ${m.y - g1 * 0.6} ${m.x} ${m.y} `
+              + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
+      liste.push({ key: `${id(letzte)}>${id(schild)}`, d });
     }
     return liste;
   }
