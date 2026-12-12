@@ -424,7 +424,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const kurve = (a, b, ende, i) => {
       const g = ende - a.b, dx = b.x - a.x;
       const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
-      const schwung = Math.min(90, 45 + Math.abs(dx) * 0.5);
+      const schwung = Math.min(72, 36 + Math.abs(dx) * 0.4);
       return `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g * 0.95} ${b.x + seite * schwung} ${ende - g * 0.95} ${b.x} ${ende}`;
     };
     const id = el => el.querySelector("input").id;
@@ -445,7 +445,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top };
       const g1 = m.y - a.b, g2 = b.m - m.y, dx = m.x - a.x;
       const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
-      const schwung = Math.min(90, 45 + Math.abs(dx) * 0.5);
+      const schwung = Math.min(72, 36 + Math.abs(dx) * 0.4);
       const d = `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g1 * 0.9} ${m.x} ${m.y - g1 * 0.6} ${m.x} ${m.y} `
               + `C${m.x} ${m.y + g2 * 0.6} ${b.x} ${b.m - g2 * 0.5} ${b.x} ${b.m}`;
       liste.push({ key: `${id(letzte)}>${id(schild)}`, d });

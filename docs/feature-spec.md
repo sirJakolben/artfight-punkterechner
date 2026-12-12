@@ -82,7 +82,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
 - Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (schwarze Umrandung, Trennstriche; nur äußere Ecken rund, Mitte verbunden).
 - Zwischen den Reihen „+“ links unter dem Badge.
-- **Pfad-Linie:** stark geschwungene orange S-Kurve (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis.
+- **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: immer senkrecht durch die Mitte der Lücke zwischen Charakter- und Body-Karte (meidet „Body“-Text und Pille), endet in Schildmitte, läuft hinter Schildern und Chibi-Kreis.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
