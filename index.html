@@ -134,9 +134,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
 /* Charakter */
 .karte-charakter { background: none; padding: 0; }
-.tabs { display: flex; gap: 4px; }
-.tab { flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 12px 6px 10px; background: var(--tab-inaktiv); color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
-.tab[aria-selected="true"] { background: var(--karte); color: var(--akzent); }
+.tabs { position: relative; display: flex; align-items: flex-end; }
+.tabs::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; bottom: 0; border-radius: 22px 22px 0 0; background: var(--tab-inaktiv); }
+.tab { position: relative; flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 8px 6px 10px; background: none; color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
+.tab[aria-selected="true"] { padding-top: 20px; background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
 .reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 14px; }
 .reihe { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
@@ -154,11 +155,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .body-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
 .body-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, .65fr); gap: 10px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
-.kreis { width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--option); background: var(--leer); transition: background .25s, border-color .25s; }
+.kreis { position: relative; z-index: 1; width: min(96px, 100%); aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--option); background: var(--leer); transition: background .25s, border-color .25s; }
 .kreis.an { background: var(--akzent); border-color: var(--akzent); }
 .pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
-.pfosten { position: absolute; left: 62%; top: 0; bottom: 0; width: 7px; border-radius: 4px; }
-.pfosten-fuellung { width: 100%; height: 0; border-radius: 4px; background: var(--akzent); transition: height .25s; }
 .schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; background: var(--option); color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
 .schild.an { background: var(--akzent); }
 .schild:hover:not(.an) { background: #9db3bc; }
@@ -211,7 +210,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .kopieren:hover, .kopieren:focus-visible { background: #c4c4c4; outline: none; }
 
 /* Pfad-Linie */
-.pfad { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; overflow: visible; }
+.pfad { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
 .pfad path { fill: none; stroke: var(--akzent); stroke-width: 5; stroke-linecap: round; }
 </style>
 </head>
@@ -238,7 +237,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       </button>
     </div>
   </div>
-  <svg class="pfad" id="pfad" aria-hidden="true"><path id="pfad-linie" d=""/></svg>
+  <svg class="pfad" id="pfad" aria-hidden="true"></svg>
 </div>
 
 <script>
@@ -371,7 +370,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       <div class="body-kopf">${badge(o ? o.punkte : null)}<h2>${esc(stufe.label)}</h2></div>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
         <div class="chibi-spalte">${fig.kreis}${kreise.map(k => schild(k, " schild-chibi")).join("")}</div>
-        <div class="pfosten-spalte"><div class="pfosten"><div class="pfosten-fuellung" id="pfosten-fuellung"></div></div>${pillen.map(p => schild(p)).join("")}</div>
+        <div class="pfosten-spalte">${pillen.map(p => schild(p)).join("")}</div>
         <div class="pille-spalte">${fig.pille}</div>
       </fieldset>
       <div class="anzahl">
@@ -409,53 +408,76 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     f.textContent = formel(r) + (r.vollstaendig ? "" : " · unvollständig");
   }
 
-  function zeichnePfad(animieren = false) {
-    const app = $("#app"), svg = $("#pfad"), r0 = app.getBoundingClientRect();
-    svg.setAttribute("width", r0.width);
-    svg.setAttribute("height", r0.height);
+  /* Pfad-Linie: jede Verbindung ist ein eigenes <path>, Schlüssel = "Option>Option".
+     Bleibt eine Verbindung gleich, bleibt ihr Pfad stehen; weggefallene blenden aus,
+     neue zeichnen sich nacheinander von oben nach unten. */
+  const ZEICHNEN_MS = 550, AUSBLENDEN_MS = 2000;
+  const linien = new Map();
+
+  function verbindungen() {
+    const r0 = $("#app").getBoundingClientRect();
     const rel = el => {
       const r = el.getBoundingClientRect();
-      return { x: (r.left + r.right) / 2 - r0.left, t: r.top - r0.top, b: r.bottom - r0.top };
+      return { x: (r.left + r.right) / 2 - r0.left, t: r.top - r0.top, b: r.bottom - r0.top, m: (r.top + r.bottom) / 2 - r0.top };
     };
-    /* Geschwungene S-Kurve: holt erst zur Gegenseite aus, schießt dann übers Ziel hinaus. */
-    let nr = 0;
-    const kurve = (a, b) => {
-      const g = b.t - a.b, dx = b.x - a.x;
-      const seite = dx === 0 ? (nr % 2 ? 1 : -1) : Math.sign(dx);
+    /* S-Kurve: holt erst zur Gegenseite aus, schießt dann übers Ziel hinaus. */
+    const kurve = (a, b, ende, i) => {
+      const g = ende - a.b, dx = b.x - a.x;
+      const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
       const schwung = Math.min(90, 45 + Math.abs(dx) * 0.5);
-      nr++;
-      return `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g * 0.95} ${b.x + seite * schwung} ${b.t - g * 0.95} ${b.x} ${b.t} `;
+      return `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g * 0.95} ${b.x + seite * schwung} ${ende - g * 0.95} ${b.x} ${ende}`;
     };
+    const id = el => el.querySelector("input").id;
+    const liste = [];
     const gewaehlte = [...document.querySelectorAll(".reihe")].map(r => r.querySelector(".segment.an"));
-    let d = "";
     for (let i = 0; i + 1 < gewaehlte.length; i++) {
-      if (gewaehlte[i] && gewaehlte[i + 1]) d += kurve(rel(gewaehlte[i]), rel(gewaehlte[i + 1]));
+      const a = gewaehlte[i], b = gewaehlte[i + 1];
+      if (a && b) liste.push({ key: `${id(a)}>${id(b)}`, d: kurve(rel(a), rel(b), rel(b).t, i) });
     }
-
-    const schild = document.querySelector(".pfosten-spalte .schild.an");
-    const pfosten = document.querySelector(".pfosten");
-    const fuellung = $("#pfosten-fuellung");
-    if (fuellung && pfosten) {
-      const h = schild ? schild.getBoundingClientRect().top + schild.offsetHeight / 2 - pfosten.getBoundingClientRect().top : 0;
-      fuellung.style.height = `${Math.max(0, h)}px`;
-    }
-
+    /* Letzte Reihe → angeklicktes Body-Schild (Linie endet in der Schildmitte, läuft hinter anderen Schildern).
+       Nur wenn die Body-Karte unter der Charakter-Karte liegt. */
     const letzte = gewaehlte[gewaehlte.length - 1];
-    const ziel = schild ? pfosten : (document.querySelector(".schild-chibi.an") ? document.querySelector(".kreis") : null);
-    if (letzte && ziel) {
-      const a = rel(letzte), b = rel(ziel);
-      if (b.t > a.b + 10) d += kurve(a, b);   // nur wenn Body-Karte darunter liegt
+    const schild = document.querySelector("#karte-body .schild.an");
+    const untereinander = $("#karte-body").getBoundingClientRect().top >= $("#karte-charakter").getBoundingClientRect().bottom - 1;
+    if (letzte && schild && untereinander) {
+      const a = rel(letzte), b = rel(schild);
+      liste.push({ key: `${id(letzte)}>${id(schild)}`, d: kurve(a, b, b.m, gewaehlte.length - 1) });
     }
-    const linie = $("#pfad-linie");
-    if (linie.getAttribute("d") === d) return;
-    linie.setAttribute("d", d);
-    /* Linie neu einzeichnen, nur nach Auswahl (nicht beim Größe-Ändern). */
-    if (animieren && d && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const len = linie.getTotalLength();
-      linie.animate(
+    return liste;
+  }
+
+  function zeichnePfad(animieren = false) {
+    const svg = $("#pfad"), r0 = $("#app").getBoundingClientRect();
+    svg.setAttribute("width", r0.width);
+    svg.setAttribute("height", r0.height);
+    const ruhig = !animieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const neu = verbindungen(), keys = new Set(neu.map(v => v.key));
+
+    for (const [key, pfad] of linien) {
+      if (keys.has(key)) continue;
+      linien.delete(key);
+      if (ruhig) { pfad.remove(); continue; }
+      pfad.getAnimations().forEach(an => an.pause());
+      const start = getComputedStyle(pfad).opacity;
+      pfad.animate([{ opacity: start }, { opacity: 0 }], { duration: AUSBLENDEN_MS, easing: "ease-out", fill: "forwards" })
+        .finished.then(() => pfad.remove(), () => {});
+    }
+
+    let verzoegerung = 0;
+    for (const v of neu) {
+      let pfad = linien.get(v.key);
+      if (pfad) { pfad.setAttribute("d", v.d); continue; }
+      pfad = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pfad.setAttribute("d", v.d);
+      svg.appendChild(pfad);
+      linien.set(v.key, pfad);
+      if (ruhig) continue;
+      const len = pfad.getTotalLength();
+      pfad.animate(
         [{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }],
-        { duration: 750, easing: "cubic-bezier(.65, 0, .25, 1)" }
+        { duration: ZEICHNEN_MS, delay: verzoegerung, easing: "cubic-bezier(.55, 0, .3, 1)", fill: "backwards" }
       );
+      verzoegerung += ZEICHNEN_MS;
     }
   }
 
