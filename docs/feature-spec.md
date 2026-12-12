@@ -105,7 +105,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 ### U6 Layout nach Bildschirm
 | Breite | Layout |
 |---|---|
-| < 700px (Handy) | Karten untereinander: Charakter → Body → Pro Bild → Ergebnisleiste |
+| < 700px (Handy) | Karten untereinander, links und rechts bis an den Bildschirmrand: Charakter → Body → Bild → Ergebnisleiste |
 | 700–1099px | Charakter + Body nebeneinander, Pro Bild darunter volle Breite (Empfehlung) |
 | ≥ 1100px (PC, Ziel 16:9) | Charakter · Body · Pro Bild nebeneinander, Ergebnisleiste darunter volle Breite |
 - Pfad-Linie zwischen Karten nur, wenn Body-Karte darunter liegt; nebeneinander keine Querlinie.
