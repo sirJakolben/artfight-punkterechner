@@ -33,10 +33,11 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 ### S2 Pro Bild
 - Background: NO Background 0 · Simple Background +5 · Detailed Background +15
 - Thema: Nicht im Thema 0 · Im Thema +5
+- Story: ohne Story 0 · mit Story +5 (Wert laut Nutzer „ich glaube 5“, Q11)
 - Attack (Multiplikator): Normaler Angriff ×1 · Friendly Fire ×0,75
 
 ### S3 Gesamt
-`Gesamt = runden((Charakter + Background + Thema) × Anzahl × Attack)`
+`Gesamt = runden((Charakter + Background + Thema + Story) × Anzahl × Attack)`
 - Charakter = Punkte des detailliertesten Charakters im Bild; alle Charaktere zählen gleich (E4).
 - Anzahl multipliziert das ganze Bild inkl. Background und Thema (E7).
 - Runden auf ganze Punkte, ,5 aufrunden: 127,5 → 128 (E7).
@@ -48,14 +49,13 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F1 | Charakter-Karte: Tab wählen (Drawing/Painting/3D), dann je Reihe genau 1 Option; nur Reihen des Tabs sichtbar | entschieden |
 | F2 | Tab- oder Style-Wechsel setzt Auswahl in nicht mehr sichtbaren Reihen zurück; sichtbare Auswahl bleibt | Empfehlung |
 | F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Bildpunkte × N; Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E7) |
-| F4 | Pro-Bild-Karte mit Checkboxen: Simple / Detailed Background (schließen sich aus, keine = NO Background), Im Thema, Friendly Fire | entschieden (E5) |
+| F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
 | F6 | Aufschlüsselung über Punkte-Badges: je Reihe Punkte der Auswahl, Body-Punkte, „× N“, Background „+X“, Thema „+X“, Attack „× 1 / × 0,75“; Formel in Ergebnisleiste | entschieden |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvollständig“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | Button „Zurücksetzen“ im Kopf | Empfehlung |
 | F10 | Optionale Namensfelder (Künstler:in, Angegriffene:r, Charakter) im Kopiertext | Q6 |
-| F11 | Team-Konfig zentral: Name, Farbe, Icon je Team; aktives Team-Paar per eine Zeile umstellbar; Anzeige im Kopf | entschieden |
 
 ### F8 Kopiertext (E8)
 ```
@@ -98,11 +98,13 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - (verschoben) Stepper „− N Charaktere +“ steht in der Bild-Karte (U4); Form wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg).
 
 ### U4 Karte „Pro Bild“
+Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-Begriffe nicht übernehmen, E1).
 - Eine Überschrift „Bild“; keine Einzelüberschriften.
-- 2×2 Checkboxen: links Simple / Detailed Background als verbundener Block (oben + unten rund, Mitte Trennstrich); rechts Im Thema und Friendly Fire untereinander, einzeln.
-- Zähler (Charakteranzahl) oben unter „Bild“, über den Checkboxen; in allen Formaten.
-- Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform des Zählers wird orange; sonst hellgrau.
-- Darunter Badges: „+ [BG]“ „+ [Thema]“ „× [N]“ „× [Faktor]“.
+- Zähler (Charakteranzahl) oben unter „Bild“, in allen Formaten. Hellgrauer Rahmen läuft auch oben/unten um die blaugraue Mitte (5px).
+- Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform samt Rahmen wird orange; sonst hellgrau.
+- Darunter Background als waagerechte Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
+- Darunter drei einzelne Knöpfe nebeneinander, ohne Kästchen: Im Thema · mit Story · Friendly Fire; gewählt = orange.
+- Badges „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [N]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden).
 
 ### U5 Ergebnisleiste
 - Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol.
@@ -118,11 +120,13 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U7 Allgemein
 - Oberfläche Deutsch; Schema-Begriffe wie Vorlage 2025.
-- Optionen als Radio-Gruppen, Checkboxen echt → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
+- Optionen als Radio-Gruppen, Bild-Optionen als (versteckte) Checkboxen → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
+- Kopf nur Titel + Zurücksetzen; keine Event-/Team-Zeile (App neutral, wiederverwendbar; E10).
+- Body-Schilder: Schildform und Schrift getrennte Ebenen; Schrift immer über der Linie, auch wo die Linie über dem Schild liegt.
 
 ## Technik
 - **T1** `index.html` + Ordner `grafiken/` (Body-Bilder), Vanilla HTML/CSS/JS, kein Build, kein Framework, kein Backend, kein Login.
-- **T2** Am Dateianfang zwei Datenblöcke, getrennt von UI-Code: `TEAMS` (Paare, aktives Paar) und `SCHEMA`. Werte ändern = nur diese Blöcke editieren.
+- **T2** Am Dateianfang Datenblöcke, getrennt von UI-Code: `SCHEMA`, `DISCORD`, `GRAFIKEN`. Werte ändern = nur diese Blöcke editieren. Keine Team-Konfig (E10).
 - **T3** `SCHEMA`: Stufen mit Optionen; `next` pro Option bildet den Pfad-Graphen; Style-Optionen tragen `tab`; Body-Stufe hat `darstellung: "wegweiser"`, Body-Optionen tragen `figur` + `fuellung`. UI und Rechnung lesen nur `SCHEMA`.
 - **T4** Reine Rechenfunktion `berechne(zustand, schema)`; Badges, Ergebnisleiste und Kopiertext nutzen dieselbe Ausgabe. Für Tests als `window.Rechner` erreichbar.
 - **T5** Body-Grafiken in `grafiken/` als WebP (Ränder beschnitten; Mensch 223×640, Chibi 245×320), Pfade im Konfig-Block `GRAFIKEN` (Mensch: je Body-Option-id + `aus`; Chibi: `an`/`aus`). Austausch = Datei ersetzen. Werden beim Start vorgeladen.
@@ -143,6 +147,8 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 | 8 | Rough Sketch + No Shading + Greyscale + Half Body; ×3; Simple BG; Friendly Fire | (5+5+15+5) * 3 * 0,75 = 67,5 → 68 |
 | 9 | Drawing mit Shading gewählt → Tab 3D | Shading/Color weg, Texture-Reihe offen, Summe nur Style + Body |
 | 10 | Simple BG an, dann Detailed BG an | Simple aus, BG +15; Detailed abhaken → +0 |
+| 11 | wie 1 + mit Story | (25+5+15+25+5+5+5) = 85 |
+| 12 | wie 6 + mit Story | (15+5+15+15+15+5+5) * 2 * 0,75 = 112,5 → 113 |
 
 ## Nicht-Ziele (erste Version)
 - Speichern von Angriffen, Ranglisten, Team-Gesamtstände
@@ -161,11 +167,13 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 | E7 | Anzahl multipliziert ganzes Bild; Friendly Fire aufs ganze Ergebnis; runden auf ganze Punkte | Q1, Q2 |
 | E8 | Kopiertext = eine Formelzeile (F8) | Q5 |
 | E9 | Repo öffentlich, GitHub Pages aktiv; Einbindung in Discord als Activity | Q9 |
+| E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
+| E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 
 ## Offene Fragen
 | ID | Frage | Vorschlag (vorerst umgesetzt) |
 |---|---|---|
-| Q3 | Was heißt „Im Thema“ 2026/27: Winter allgemein oder Thema des eigenen Teams? | Label bleibt „Im Thema“ |
+| Q3 | Was heißt „Im Thema“ 2026/27 (Winterwald vs. Eiswüste): Winter allgemein oder Thema des eigenen Teams? | Label bleibt „Im Thema“ |
 | Q6 | Namensfelder (F10) gewünscht? Nicht in Referenz | weglassen |
-| Q7 | Welches Team-Paar? (Schneesturm/Kaminfeuer · Arktis/Tannenwälder · Eisgeister/Weihnachtselfen) | Konfig-Default Schneesturm/Kaminfeuer |
+| Q11 | Story-Bonus genau +5? | +5 |
 | Q8 | Schema 2026/27 = Schema 2025 oder Wertänderungen? | Werte aus Vorlage 2025 |

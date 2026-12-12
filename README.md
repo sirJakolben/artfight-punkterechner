@@ -5,7 +5,7 @@
 ## Idee und Motivation
 Beim jährlichen Artfight auf dem Kunst-Server zeichnen zwei Teams Charaktere des jeweils anderen Teams. Die Punkte pro Bild werden nach einem festen Schema berechnet (Style, Shading, Color, Body pro Charakter, dazu Background, Thema und Friendly-Fire-Abzug pro Bild). Das von Hand zu rechnen ist fehleranfällig – die Web-App soll es live im Browser erledigen und das Ergebnis zum Posten kopierbar machen.
 
-Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit Winter-Look. Teamnamen stehen noch nicht fest (Schneesturm vs. Kaminfeuer, Arktis vs. Tannenwälder oder Eisgeister vs. Weihnachtselfen).
+Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), Teams: **Winterwald vs. Eiswüste**. Die App selbst bleibt neutral (keine Team- oder Jahresanzeige), damit sie auch in späteren Jahren nutzbar ist.
 
 ## Stand
 11.12.2026: Projekt angelegt, Feature-Spec geschrieben.
@@ -13,6 +13,7 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 12.12.2026: Erste Version von `index.html` gebaut: alle Karten, Pfad-Linie, Handy- und PC-Layout, Kopieren als Formelzeile. Body-Figuren sind noch Platzhalter (Pille, Kreis). Rechnung mit 8 Testfällen geprüft. Offene Fragen stehen in der Spec.
 
 12.12.2026: Body-Grafiken (Mensch, Chibi) vom Nutzer eingebaut. Repo öffentlich, GitHub Pages aktiv, Discord-Activity-Anbindung mit Application ID 1581136509048848408.
+13.12.2026: Bild-Karte nach neuer Skizze (Background-Leiste, Knöpfe, Story +5), Team-Zeile entfernt, Schild-Schrift immer über der Linie.
 
 ## Weg und Quellen
 - Anforderungen und Schaubild des Punkteschemas 2025 vom Nutzer, Claude-Code-Sitzung `6406b88b-b231-4c31-976d-421c84afe960` (Projektstart).
@@ -21,12 +22,12 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), deshalb mit
 - Layout-Referenz Handy (eigene Zeichnung): [docs/referenz-handy.webp](docs/referenz-handy.webp)
 
 ## Aufbau
-- `index.html` – die App ohne Build; oben `TEAMS`, `SCHEMA` und `GRAFIKEN` zum Anpassen
+- `index.html` – die App ohne Build; oben `SCHEMA`, `DISCORD` und `GRAFIKEN` zum Anpassen
 - `grafiken/` – Body-Figuren (Mensch je Body-Auswahl, Chibi an/aus) als WebP
 - `docs/` – Spec und Vorlage
 - `CLAUDE.md` – Hinweise für Claude
 
 ## Nächste Schritte
-1. Offene Fragen klären (Team-Paar, Bedeutung „Im Thema“, Veröffentlichung).
+1. Offene Fragen klären (Bedeutung „Im Thema“, Story-Bonus genau +5?).
 2. Im Discord Developer Portal URL Mappings + Activity-Einstellungen setzen, App auf dem Server installieren.
 3. Auf echtem Handy und in Discord testen (v. a. Kopieren).

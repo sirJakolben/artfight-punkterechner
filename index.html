@@ -13,26 +13,6 @@
    KONFIGURATION – Werte nur hier ändern, nicht im UI-Code weiter unten.
    ===================================================================== */
 
-/* Teams: "aktiv" auf einen Schlüssel aus "paare" setzen. */
-const TEAMS = {
-  event: "Artfight 2026/27",
-  aktiv: "schneesturm-kaminfeuer",
-  paare: {
-    "schneesturm-kaminfeuer": [
-      { name: "Schneesturm", farbe: "#9fc9e8", icon: "❄️" },
-      { name: "Kaminfeuer", farbe: "#f08a3c", icon: "🔥" }
-    ],
-    "arktis-tannenwaelder": [
-      { name: "Arktis", farbe: "#bfe6f2", icon: "🧊" },
-      { name: "Tannenwälder", farbe: "#6fb07f", icon: "🌲" }
-    ],
-    "eisgeister-weihnachtselfen": [
-      { name: "Eisgeister", farbe: "#b3bfff", icon: "👻" },
-      { name: "Weihnachtselfen", farbe: "#e05a5a", icon: "🧝" }
-    ]
-  }
-};
-
 /* Punkteschema. "next" = welche Reihe nach dieser Option kommt (null = Ende).
    Style-Optionen gehören über "tab" zu einem Reiter. */
 const SCHEMA = {
@@ -83,7 +63,8 @@ const SCHEMA = {
         { id: "simple",   label: "Simple Background",   punkte: 5 },
         { id: "detailed", label: "Detailed Background", punkte: 15 }
       ]},
-      { id: "thema", label: "Thema", art: "schalter", anLabel: "Im Thema", ausLabel: "Nicht im Thema", punkte: 5 }
+      { id: "thema", label: "Thema", art: "schalter", anLabel: "Im Thema", ausLabel: "Nicht im Thema", punkte: 5 },
+      { id: "story", label: "Story", art: "schalter", anLabel: "mit Story", ausLabel: "ohne Story", punkte: 5 }
     ],
     faktor: { id: "attack", label: "Attack", art: "schalter", anLabel: "Friendly Fire", ausLabel: "Normaler Angriff", faktor: 0.75 }
   },
@@ -140,7 +121,6 @@ button, input { font: inherit; }
 .app { position: relative; max-width: 1600px; margin: 0 auto; padding: 16px 12px 0; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(--akzent); }
-.teams { order: 3; flex-basis: 100%; margin: 0; font-size: 17px; }
 .reset { margin-left: auto; border: 1px solid var(--option-dunkel); background: none; color: var(--schrift-hell); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .reset:hover { border-color: var(--option); }
 
@@ -187,13 +167,17 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
 .figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; }
 .pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
-.schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; background: var(--option); color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
-.schild.an { background: var(--akzent); }
-.schild:hover:not(.an) { background: #9db3bc; }
-.schild:has(input:focus-visible) span { text-decoration: underline 2px; }
+/* Schild = Form (eigene Ebene, ausgeschnitten) + Schrift (darüber, immer über der Linie) */
+.schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; }
+.schild-form { position: absolute; inset: 0; background: var(--option); clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
+.schild-text { position: relative; z-index: 1; }
+.schild.an .schild-form { background: var(--akzent); }
+.schild:hover:not(.an) .schild-form { background: #9db3bc; }
+.schild:has(input:focus-visible) .schild-text { text-decoration: underline 2px; }
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
-.pfosten-spalte .schild:nth-child(odd) { z-index: 0; }
-.schild-chibi { width: 100%; padding: 0 22px; justify-content: center; clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
+.pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
+.schild-chibi { width: 100%; padding: 0 22px; justify-content: center; }
+.schild-chibi .schild-form { clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
@@ -202,31 +186,29 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .stepper .weniger { padding: 0 18px 0 6px; }
 .stepper .mehr { padding: 0 6px 0 18px; }
 .stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
+/* Rahmen: hellgraue Fläche läuft oben/unten um die blaugraue Mitte */
+.stepper { padding: 5px 0; height: 58px; }
 /* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
 .stepper.gueltig { background: var(--akzent); }
 .stepper.gueltig button:hover, .stepper.gueltig button:focus-visible { color: #fff; }
-.stepper output { flex: 1; min-width: 0; margin: 0 -22px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
+.stepper output { flex: 1; min-width: 0; margin: 0 -18px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
 .karte-bild .stepper { margin-top: 12px; }
 
-/* Pro Bild */
-.bild-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.verbund, .schalter { display: flex; flex-direction: column; gap: 8px; }
-.verbund { gap: 0; border-radius: 16px; overflow: hidden; }
-.verbund .check, .schalter .check { flex: 1; }
-.verbund .check { border-radius: 0; }
-.verbund .check + .check { border-top: 2px solid var(--rand); }
-.verbund .check:has(input:focus-visible) { outline-offset: -5px; }
-.bild-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.check { position: relative; min-height: 50px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; border-radius: 16px; background: var(--option); color: var(--schrift-dunkel); font-size: 17px; line-height: 1.1; cursor: pointer; overflow-wrap: anywhere; }
+/* Bild */
+.karte-bild { display: flex; flex-direction: column; }
+.bild-leiste { margin-top: 14px; }
+.schalter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.check { position: relative; min-height: 50px; padding: 8px 10px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 16px; background: var(--option); color: var(--schrift-dunkel); font-size: 17px; line-height: 1.1; cursor: pointer; }
 .check.an { background: var(--akzent); }
 .check:hover:not(.an) { background: #9db3bc; }
 .check:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: 2px; }
-.kasten { flex: none; width: 22px; height: 22px; border: 2px solid var(--rand); border-radius: 5px; background: #eef2f3; display: grid; place-items: center; font-size: 18px; line-height: 1; }
-.check.an .kasten::after { content: "✓"; }
-.bild-badge { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.op { font-size: 32px; line-height: 1; }
+/* Punkte-Reihe immer unten in der Karte */
+.bild-badges { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.bild-badge { display: flex; align-items: center; gap: 4px; }
+.bild-badges .badge { min-width: 40px; padding: 0 6px; font-size: 22px; }
+.op { font-size: 24px; line-height: 1; }
 @media (max-width: 520px) {
-  .check { overflow-wrap: normal; hyphens: auto; }
+  .check { hyphens: auto; }
   .segment { font-size: 16px; padding: 6px 4px; }
 }
 
@@ -249,7 +231,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 <div class="app" id="app">
   <header>
     <h1>Artfight Rechner</h1>
-    <p class="teams" id="teams"></p>
     <button class="reset" id="reset" type="button">Zurücksetzen</button>
   </header>
   <main class="karten">
@@ -359,12 +340,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     return `<div class="badge">${wert === null ? "" : esc(wert)}</div>`;
   }
 
-  function renderTeams() {
-    const [a, b] = TEAMS.paare[TEAMS.aktiv];
-    const t = x => `<span style="color:${esc(x.farbe)}">${esc(x.icon)} ${esc(x.name)}</span>`;
-    $("#teams").innerHTML = `${esc(TEAMS.event)} · ${t(a)} vs. ${t(b)}`;
-  }
-
   function renderCharakter() {
     const tabs = C.tabs.map(t => `<button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}" aria-selected="${t.id === z.tab}">${esc(t.label)}</button>`).join("");
     const reihen = kette(z).filter(id => !C.stufen[id].darstellung).map(id => {
@@ -394,7 +369,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const stufe = C.stufen[id], o = gewaehlt(id, z), fig = figuren(o);
     const schild = (opt, extra = "") => {
       const an = o && o.id === opt.id;
-      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
+      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-text">${esc(opt.label)}</span></label>`;
     };
     const chibis = stufe.optionen.filter(x => x.figur === "chibi");
     const menschen = stufe.optionen.filter(x => x.figur !== "chibi");
@@ -417,21 +392,27 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   }
 
   function renderBild() {
-    const box = (s, key, label, an) =>
-      `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${key}" data-bild="${s.id}" value="${key}"${an ? " checked" : ""}><span class="kasten" aria-hidden="true"></span><span>${esc(label)}</span></label>`;
     const alle = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor);
-    /* Links: Auswahl-Gruppen verbunden; rechts: Schalter einzeln untereinander. */
-    const gruppen = alle.filter(s => s.art === "auswahl").map(s =>
-      `<div class="verbund" role="group" aria-label="${esc(s.label)}">${s.optionen.map(o => box(s, o.id, o.label, z.bild[s.id] === o.id)).join("")}</div>`);
-    const schalter = alle.filter(s => s.art === "schalter").map(s => box(s, "an", s.anLabel, !!z.bild[s.id]));
+    /* Auswahl (z. B. Background): waagerechte Leiste wie in der Charakter-Karte; erneut tippen = abwählen. */
+    const leisten = alle.filter(s => s.art === "auswahl").map(s =>
+      `<div class="segmente bild-leiste" role="group" aria-label="${esc(s.label)}">${s.optionen.map(o => {
+        const an = z.bild[s.id] === o.id;
+        return `<label class="segment${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${o.id}" data-bild="${s.id}" value="${o.id}"${an ? " checked" : ""}><span>${esc(o.label)}</span></label>`;
+      }).join("")}</div>`);
+    /* Schalter (Thema, Story, Friendly Fire): einzelne Knöpfe nebeneinander. */
+    const schalter = alle.filter(s => s.art === "schalter").map(s => {
+      const an = !!z.bild[s.id];
+      return `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span>${esc(s.anLabel)}</span></label>`;
+    });
     const r = berechne(z);
     const mal = wert => `<div class="bild-badge"><span class="op" aria-hidden="true">×</span>${badge(wert)}</div>`;
     const badges = r.bild.map(b => `<div class="bild-badge"><span class="op" aria-hidden="true">+</span>${badge(zahl(b.punkte))}</div>`)
       .concat(mal(z.anzahl), mal(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
-      <div class="bild-grid">${gruppen.join("")}<div class="schalter">${schalter.join("")}</div></div>
-      <div class="bild-badges" style="grid-template-columns:repeat(${badges.length}, minmax(0, 1fr))">${badges.join("")}</div>`;
+      ${leisten.join("")}
+      <div class="schalter">${schalter.join("")}</div>
+      <div class="bild-badges">${badges.join("")}</div>`;
   }
 
   function renderErgebnis() {
@@ -679,7 +660,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
-  window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA, TEAMS };
+  window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA };
   /* In Discord (Activity): SDK laden und Discord melden, dass die App bereit ist. */
   if (DISCORD.clientId && new URLSearchParams(location.search).has("frame_id")) {
     import(`/.proxy/${DISCORD.sdk}`).catch(() => import(`/${DISCORD.sdk}`))
@@ -689,7 +670,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   /* Grafiken vorladen, damit beim Umschalten nichts flackert */
   for (const gruppe of Object.values(GRAFIKEN)) for (const src of Object.values(gruppe)) new Image().src = src;
-  renderTeams();
   render();
 })();
 </script>
