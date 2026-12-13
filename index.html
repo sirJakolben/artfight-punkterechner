@@ -243,10 +243,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Schmale Body-Karte (Handy und Querformat knapp über 1100px): Schrift der Körperknöpfe kleiner */
 .body-grid { container-type: inline-size; }
 @container (max-width: 380px) {
-  .pfosten-spalte .schild-text { font-size: 13px; padding: 0 3px 0 0; white-space: normal; }
-}
-@container (max-width: 320px) {
-  .pfosten-spalte .schild-text { font-size: 12px; }   /* sehr schmal (z. B. 800px-Layout): „Fullbody“ passt */
+  .pfosten-spalte .schild-text { font-size: 12px; padding: 0 calc(.4 * var(--spitze)) 0 4px; white-space: normal; }   /* nicht in Kerbe/Spitze ragen */
 }
 
 /* Ergebnis */
@@ -421,7 +418,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       <h2>${esc(stufe.label)}</h2>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
         <div class="chibi-spalte">${fig.chibi}${chibis.map(k => schild(k, " schild-chibi spitz-rechts")).join("")}</div>
-        <div class="pfosten-spalte">${menschen.map(p => schild(p)).join("")}</div>
+        <div class="pfosten-spalte">${menschen.map(p => schild(p, " spitz-rechts")).join("")}</div>
         <div class="mensch-spalte">${fig.mensch}</div>
       </fieldset>`;
   }
