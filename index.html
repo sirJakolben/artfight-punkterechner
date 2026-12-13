@@ -110,9 +110,9 @@ const GRAFIKEN = {
   --schrift-hell: #ece6da;
   --leer: #262321;
   /* Einheitlicher Knopf-Stil: hellgraues Punktefeld links (Pfeilspitze), blaugrauer Teil mit Kerbe */
-  /* Maße wie beim Charakterzähler: außen 58px hoch, Spitze 24px; blauer Teil 48px mit 5px hellgrauem Rand, Spitzen 22px */
+  /* Maße wie beim Charakterzähler: 58px hoch, Spitze 24px; Kerbe des blauen Teils 22px; kein Rand um den blauen Teil */
   --hoehe: 58px;
-  --rahmen: 5px;           /* hellgrauer Rand um den blauen Teil */
+  --rahmen: 0px;           /* hellgrauer Rand um den blauen Teil (0 = kein Rand) */
   --spitze: 24px;          /* Pfeilspitze außen */
   --kerbe: 22px;           /* Spitzen des blauen Teils */
   --punkte-breite: 62px;   /* Breite des Punktefelds inkl. Spitze; Zahl sitzt links der Kerbe */
@@ -162,7 +162,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
-.leiste .segmente { flex: 1; margin: 0 6px 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%, 0 50%); }
+.leiste .segmente { flex: 1; margin: 0 0 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 .leiste .segment { min-height: 0; }
 .leiste .segment { font-size: 15px; }
 .leiste .segment:first-child { padding-left: 14px; }   /* Text sitzt mittig, dort ist die Spitze schmal */
@@ -193,10 +193,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .schild:has(input:focus-visible) .schild-text { text-decoration: underline 2px; }
 /* Variante mit Spitze rechts (Chibi) */
 .spitz-rechts .schild-form { clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
-.spitz-rechts .schild-blau { right: 6px; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%, 0 50%); }
+.spitz-rechts .schild-blau { clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 /* Variante mit Kerbe rechts (Bild-Schalter): greifen ineinander wie in der Skizze */
 .kerbe-rechts .schild-form { clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--spitze) 100%); }
-.kerbe-rechts .schild-blau { right: 6px; clip-path: polygon(var(--kerbe) 0, 100% 0, calc(100% - var(--kerbe)) 50%, 100% 100%, var(--kerbe) 100%, 0 50%); }
+.kerbe-rechts .schild-blau { clip-path: polygon(var(--kerbe) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--kerbe) 100%, 0 50%); }
 .spitz-rechts .schild-text, .kerbe-rechts .schild-text { text-align: center; margin-left: calc(-.5 * var(--kerbe)); padding: 0 calc(.5 * var(--kerbe) + 6px) 0 0; white-space: normal; }
 .kerbe-rechts .schild-text { padding-right: calc(var(--kerbe) + 8px); hyphens: auto; }   /* Text endet vor der Kerbe, in die der nächste Knopf greift */
 .schild-punkte.lang { font-size: 13px; }
