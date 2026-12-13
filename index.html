@@ -119,7 +119,7 @@ const GRAFIKEN = {
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
   --trenner: calc(var(--abstand) * .35);   /* Trennstreifen zwischen Knöpfen (waagerecht gemessen) */
-  --warnung: #e5483b;      /* rotes Sternchen: Pflichtreihe noch ohne Auswahl */
+  --warnung: #e5483b;      /* rote Umrandung: Pflichtreihe noch ohne Auswahl */
   --zusatz: calc(var(--grau) * .4);   /* weißes Zusatzfeld je weiterem Charakter (halbes Punktefeld − 20 %) */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   --serif: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
@@ -170,7 +170,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
-.stern { color: var(--warnung); font-size: 48px; font-weight: 700; line-height: 1; padding-top: 2px; }   /* Pflichtreihe ohne Auswahl */
+/* Pflichtreihe ohne Auswahl: rote Umrandung um die Pfeil-Leiste (drop-shadow folgt der clip-path-Form) */
+.reihe.fehlt { filter: drop-shadow(2px 0 0 var(--warnung)) drop-shadow(-2px 0 0 var(--warnung)) drop-shadow(0 2px 0 var(--warnung)) drop-shadow(0 -2px 0 var(--warnung)); }
 .leiste .segmente { flex: 1; margin: 0 0 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 .leiste .segment { min-height: 0; }
 .leiste .segment { font-size: 15px; }
@@ -364,6 +365,19 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     return liste;
   }
 
+  /* Index des Charakters, der das Format wechselt bzw. wegfällt (nicht mit Format "ausser"): bevorzugt aus einem
+     Format mit Zusatzfeld (≥ 2 Charaktere, weißes Feld), damit kein gewähltes (oranges) Format verschwindet;
+     darunter jeweils der zuletzt hinzugefügte/geänderte. −1 = keiner. */
+  function abzugeben(liste, ausser) {
+    let i = -1;
+    for (let j = liste.length - 1; j >= 0; j--) {
+      if (liste[j] === ausser) continue;
+      if (liste.filter(k => k === liste[j]).length > 1) return j;
+      if (i < 0) i = j;
+    }
+    return i;
+  }
+
   function berechne(z, sc = SCHEMA) {
     const posten = kette(z, sc).map(id => {
       const o = gewaehlt(id, z, sc);
@@ -444,8 +458,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = o && o.id === opt.id;
         return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
       }).join("");
-      /* Pflichtangabe: ohne Auswahl rotes Sternchen statt Punkte */
-      return `<div class="reihe"><div class="leiste"><span class="punkte">${o ? esc(punkteText(o.punkte)) : '<span class="stern">*</span>'}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
+      /* Pflichtangabe: ohne Auswahl rot umrandet, Punktefeld leer */
+      return `<div class="reihe${o ? "" : " fehlt"}"><div class="leiste"><span class="punkte">${o ? esc(punkteText(o.punkte)) : ""}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
     });
     $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join("")}</div>`;
   }
@@ -727,10 +741,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.koerper) {
-      /* Klick auf ein Format: der zuletzt hinzugefügte/geänderte Charakter mit anderem Format wechselt dorthin
-         (mehrmals klicken holt weitere Charaktere); haben alle schon dieses Format, ändert sich nichts */
+      /* Klick auf ein Format: ein Charakter mit anderem Format wechselt dorthin (abzugeben); mehrmals klicken holt
+         weitere Charaktere; haben alle schon dieses Format, ändert sich nichts */
       const liste = koerperListe(z);
-      const i = liste.map(k => k !== t.value).lastIndexOf(true);
+      const i = abzugeben(liste, t.value);
       liste.splice(i >= 0 ? i : liste.length - 1, 1);
       while (liste.length < z.anzahl) liste.push(t.value);
       z.koerper = liste;
@@ -751,10 +765,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     if (!t) return;
     if (t.dataset.tab) { z.tab = t.dataset.tab; render(); }
     else if (t.id === "weniger" || t.id === "mehr") {
-      /* Mehr: neuer Charakter mit dem zuletzt gewählten Format; weniger: zuletzt hinzugefügter/geänderter fällt weg */
+      /* Mehr: neuer Charakter mit dem zuletzt gewählten Format; weniger: Charakter nach abzugeben fällt weg */
       const liste = koerperListe(z);
       z.anzahl = t.id === "mehr" ? Math.min(SCHEMA.anzahl.max, z.anzahl + 1) : Math.max(SCHEMA.anzahl.min, z.anzahl - 1);
-      while (liste.length > z.anzahl) liste.pop();
+      while (liste.length > z.anzahl) liste.splice(abzugeben(liste), 1);
       while (liste.length && liste.length < z.anzahl) liste.push(liste[liste.length - 1]);
       z.koerper = liste;
       const kid = koerperStufe(z);

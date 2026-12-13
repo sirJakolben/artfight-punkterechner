@@ -49,10 +49,10 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F1 | Charakter-Karte: Tab wählen (Drawing/Painting/3D), dann je Reihe genau 1 Option; nur Reihen des Tabs sichtbar | entschieden |
 | F2 | Tab- oder Style-Wechsel setzt Auswahl in nicht mehr sichtbaren Reihen zurück; sichtbare Auswahl bleibt | Empfehlung |
 | F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 7; Nutzer 13.12.2026, vorher 20); erst bei gültiger Eingabe bedienbar (sonst gesperrt); Charakterpunkte je Charakter (Bild-Boni nicht); Body je Charakter wählbar (F10) | entschieden (E4, E12, E16) |
-| F10 | Body je Charakter: Liste `koerper` (1 Format je Charakter, zuletzt hinzugefügt/geändert am Ende). + = neuer Charakter mit zuletzt gewähltem Format; − = letzter fällt weg; Klick auf ein Format = der zuletzt hinzugefügte/geänderte Charakter mit *anderem* Format wechselt dorthin; mehrmals klicken holt weitere Charaktere; haben alle schon dieses Format, keine Änderung. Alle gewählten Formate leuchten; Mensch-Figur zeigt größtes gewähltes (Fullbody ⊃ 3/4 ⊃ Half ⊃ Portrait), Chibi-Figur orange wenn Chibi dabei | entschieden (E16) |
+| F10 | Body je Charakter: Liste `koerper` (1 Format je Charakter, zuletzt hinzugefügt/geändert am Ende). + = neuer Charakter mit zuletzt gewähltem Format; − = ein Charakter fällt weg; Klick auf ein Format = ein Charakter mit *anderem* Format wechselt dorthin. Welcher: bevorzugt aus einem Format mit Zusatzfeld (≥ 2 Charaktere = weißes Feld), damit kein oranges Format verschwindet; darunter der zuletzt hinzugefügte/geänderte (`abzugeben`); mehrmals klicken holt weitere Charaktere; haben alle schon dieses Format, keine Änderung. Alle gewählten Formate leuchten; Mensch-Figur zeigt größtes gewähltes (Fullbody ⊃ 3/4 ⊃ Half ⊃ Portrait), Chibi-Figur orange wenn Chibi dabei | entschieden (E16) |
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
-| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (mit +; ohne Auswahl rotes Sternchen `*` (`--warnung`, 48px, fett, mittig), weil Pflichtangabe), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
+| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (mit +; ohne Auswahl Punktefeld leer, ganze Pfeil-Leiste 2px rot umrandet (`--warnung`, drop-shadow folgt der Form), weil Pflichtangabe), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvalide Eingabe“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | ~~Button „Zurücksetzen“~~ entfernt (E15) | entschieden |
@@ -160,6 +160,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | 13 | wie 1, ×5, Detailed BG, Im Thema, mit Story | (25+5+15+25) * 5 + 15 + 5 + 5 = 375 |
 | 14 | Clean Sketch + Flat + Color; Body Half Body, Half Body, Chibi; Detailed BG; Friendly Fire | ((15+5+15+15) * 2 + (15+5+15+15) + 15) * 3/4 = 123,75 → 124 (Klammern: Half Body ×2, dann Chibi) |
 | 15 | 3× Half Body, Klick Fullbody | Half Body ×2 + Fullbody ×1, beide leuchten; − → 3. fällt weg → Half Body ×2 |
+| 17 | 4× Fullbody → Chibi → Half Body → Portrait → Chibi; dann − ×3 | FB×3 C×1 → HB×1 FB×2 C×1 → P HB FB C je ×1 → HB FB C×2 → − nimmt erst Chibi-Zusatz, dann zuletzt geänderten (HB), dann C → FB×1 |
 | 16 | 4× Fullbody, Klick Chibi ×3 | Fullbody ×3/Chibi ×1 → ×2/×2 → Fullbody ×1/Chibi ×3; weiterer Klick Chibi → Chibi ×4; nochmal → unverändert |
 
 ## Nicht-Ziele (erste Version)
