@@ -117,6 +117,7 @@ const GRAFIKEN = {
   --kerbe: 17px;           /* Spitzen des blauen Teils */
   --grau: 54px;            /* einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
+  --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
 }
@@ -157,7 +158,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab[aria-selected="true"] { padding-top: 20px; background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
 .reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 20px; }
-.reihe + .reihe { margin-top: 26px; }
+.reihe + .reihe { margin-top: var(--abstand); }
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
@@ -179,7 +180,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .body-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, .85fr); gap: 8px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
 .figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; }
-.pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
+.pfosten-spalte { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: 26px 0 8px; }   /* unten bündig: Fullbody auf Höhe von Chibi */
 /* Schild (Body, Chibi, Bild-Schalter) im Knopf-Stil: graue Form + blauer Teil als eigene Ebenen,
    Punkte und Schrift darüber (immer über der Linie) */
 .schild { position: relative; z-index: 1; height: var(--hoehe); display: flex; align-items: center; color: var(--schrift-dunkel); font-size: 15px; line-height: 1.05; cursor: pointer; }
@@ -220,8 +221,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
 /* Bild */
 .karte-bild { display: flex; flex-direction: column; }
-.bild-leiste { margin-top: 14px; }
-.schalter { display: flex; margin-top: 12px; }
+.bild-leiste { margin-top: var(--abstand); }
+.schalter { display: flex; margin-top: var(--abstand); }
 .schalter .schild { flex: 1 1 0; min-width: 0; }
 .schalter .schild + .schild { margin-left: calc(3px - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen */
 @media (max-width: 520px) {
