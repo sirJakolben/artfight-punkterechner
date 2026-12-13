@@ -51,7 +51,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Charakterpunkte × N (Bild-Boni nicht); Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E12) |
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
-| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl, je Body-Schild und Schalter sein Wert, Background gewählter Wert; Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
+| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (ohne Auswahl 0 / +0, nie leer), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvollständig“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | ~~Button „Zurücksetzen“~~ entfernt (E15) | entschieden |

@@ -382,7 +382,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = o && o.id === opt.id;
         return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
       }).join("");
-      const punkte = punkteText(o ? o.punkte : null, id === C.start);
+      const punkte = punkteText(o ? o.punkte : 0, id === C.start);   /* ohne Auswahl 0 */
       return `<div class="reihe"><div class="leiste"><span class="punkte">${esc(punkte)}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
     });
     $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join("")}</div>`;
@@ -436,7 +436,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = gew && gew.id === o.id;
         return `<label class="segment${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${o.id}" data-bild="${s.id}" value="${o.id}"${an ? " checked" : ""}><span>${esc(o.label)}</span></label>`;
       }).join("");
-      return `<div class="leiste bild-leiste"><span class="punkte">${esc(gew ? punkteText(gew.punkte) : "")}</span><div class="segmente" role="group" aria-label="${esc(s.label)}">${optionen}</div></div>`;
+      return `<div class="leiste bild-leiste"><span class="punkte">${esc(punkteText(gew ? gew.punkte : 0))}</span><div class="segmente" role="group" aria-label="${esc(s.label)}">${optionen}</div></div>`;
     });
     /* Schalter (Thema, Story, Friendly Fire): Knöpfe mit Punktefeld links; rechts Kerbe für den nächsten Knopf, der letzte endet spitz wie die Style-Leisten. */
     const schalter = alle.filter(s => s.art === "schalter").map((s, i, liste) => {
