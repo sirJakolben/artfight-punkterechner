@@ -26,7 +26,7 @@ Style-Optionen sind in 3 Tabs gruppiert:
 | Shading | No Shading 0 · Flat Shading +5 · Detailed Shading +10 |
 | Color | Black & White 0 · Greyscale mit/ohne Akzentfarbe +5 · Color +15 (UI-Labels: „Monochrome“, „Greyscale“, E14) |
 | Texture | No Texture 0 · Textured +15 |
-| Body | Head +5 · Half Body +15 · 3/4 Body +20 · Fullbody +25 · Chibi +15 |
+| Body | Portrait +5 (früher „Head“, intern id `head`) · Half Body +15 · 3/4 Body +20 · Fullbody +25 · Chibi +15 |
 
 Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibilitätsprüfung).
 
@@ -95,7 +95,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U3 Karte „Body“
 - Nur Überschrift „Body“, keine Punktbox.
-- Mitte: Schilder im Knopf-Stil (Spitze links, rechts gerade) untereinander: Head, Half Body, 3/4 Body, Fullbody, je mit Punktefeld. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
+- Mitte: Schilder im Knopf-Stil (Spitze links und rechts) untereinander: Portrait, Half Body, 3/4 Body, Fullbody, je mit Punktefeld. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
 - Rechts: Menschen-Figur (Nutzergrafik): gewählter Bereich orange (Head, Half Body, 3/4 Body, Fullbody je eigenes Bild), sonst dunkel.
 - Links: Chibi-Figur (Nutzergrafik) über Schild „Chibi“ (Knopf-Stil, Spitze auch rechts). Chibi gewählt → Chibi orange mit Gesicht, Mensch dunkel.
 - (verschoben) Stepper „− N Charaktere +“ steht in der Bild-Karte (U4); Form wie Referenz: weiße Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Weiße ragen (innere Kante schräg).
