@@ -206,12 +206,12 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
-.stepper { display: flex; height: var(--hoehe); background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
+.stepper { --zs: calc(var(--spitze) + 4px); display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
 .stepper .weniger { padding: 0 var(--kerbe) 0 8px; }
 .stepper .mehr { padding: 0 8px 0 var(--kerbe); }
 .stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
-/* Rahmen: hellgraue Fläche läuft oben/unten um die blaugraue Mitte */
+/* Rahmen: 5px hellgraue Fläche oben/unten zusätzlich um die blaugraue Mitte; Mitte hat Standardhöhe */
 .stepper { padding: 5px 0; }
 /* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
 .stepper.gueltig { background: var(--akzent); }
