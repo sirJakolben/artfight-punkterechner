@@ -371,10 +371,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   /* Index des Charakters, der das Format wechselt bzw. wegfällt (nicht mit Format "ausser"): bevorzugt aus einem
      Format mit Zusatzfeld (≥ 2 Charaktere, weißes Feld), damit kein gewähltes (oranges) Format verschwindet;
-     darunter jeweils der zuletzt hinzugefügte/geänderte. −1 = keiner. */
+     darunter jeweils der älteste (am längsten nicht geänderte). −1 = keiner. */
   function abzugeben(liste, ausser) {
     let i = -1;
-    for (let j = liste.length - 1; j >= 0; j--) {
+    for (let j = 0; j < liste.length; j++) {
       if (liste[j] === ausser) continue;
       if (liste.filter(k => k === liste[j]).length > 1) return j;
       if (i < 0) i = j;
