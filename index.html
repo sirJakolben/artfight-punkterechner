@@ -104,7 +104,7 @@ const GRAFIKEN = {
   --akzent-matt: #b48452;
   --option: #8ca4ae;
   --option-dunkel: #5d6c73;
-  --badge: #d9d9d9;
+  --badge: #ffffff;        /* Punktefelder, Zähler-Rahmen, Ergebnisleiste: weiß */
   --rand: #141414;
   --schrift-dunkel: #1b1b1b;
   --schrift-hell: #ece6da;
@@ -249,13 +249,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   .ergebnis { padding-left: 0; padding-right: 0; }   /* Handy: wie die Karten bis an den Rand */
 }
 .ergebnis-innen { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px 8px 26px; border-radius: 28px; background: var(--badge); color: var(--schrift-dunkel); cursor: pointer; }
-.ergebnis-innen:hover { background: #cfcfcf; }
+.ergebnis-innen:hover { background: #ededed; }
 .gesamt { font-size: 28px; }
 .gesamt strong { font-weight: 400; font-size: 34px; }
 .formel { font-size: 15px; color: #4a4744; }
 .formel.ok { color: #2d6a33; }
 .kopieren { flex: none; margin-left: auto; width: 54px; height: 54px; border: 0; border-radius: 50%; background: none; color: var(--schrift-dunkel); cursor: pointer; display: grid; place-items: center; }
-.kopieren:hover, .kopieren:focus-visible { background: #c4c4c4; outline: none; }
+.kopieren:hover, .kopieren:focus-visible { background: #dedede; outline: none; }
 
 /* Pfad-Linie */
 .pfad { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
