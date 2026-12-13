@@ -352,6 +352,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   }
 
   const zahl = n => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(n);
+  /* Faktor als Bruch (0.75 → 3/4), sonst als Zahl */
+  const bruch = n => {
+    for (let d = 2; d <= 10; d++) if (Math.abs(n * d - Math.round(n * d)) < 1e-9) return `${Math.round(n * d)}/${d}`;
+    return zahl(n);
+  };
 
   /* Formel wie "((20+5+15+25) * 2 + 15 + 5) * 0,75": Charakter × Anzahl, dann Bild-Boni, dann Faktor.
      Nullen und Faktoren 1 entfallen. */
@@ -361,7 +366,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     let s = `(${teile.length ? teile.join("+") : 0})`;
     if (r.anzahl !== 1) s += ` * ${r.anzahl}`;
     if (plus.length) s += " + " + plus.join(" + ");
-    if (r.faktor !== 1) s = (plus.length ? `(${s})` : s) + ` * ${zahl(r.faktor)}`;
+    if (r.faktor !== 1) s = (plus.length ? `(${s})` : s) + ` * ${bruch(r.faktor)}`;
     return s;
   }
 
@@ -447,7 +452,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     /* Schalter (Thema, Story, Friendly Fire): Knöpfe mit Punktefeld links; rechts Kerbe für den nächsten Knopf, der letzte endet spitz wie die Style-Leisten. */
     const schalter = alle.filter(s => s.art === "schalter").map((s, i, liste) => {
       const an = !!z.bild[s.id];
-      const wert = s.faktor ? `×${zahl(s.faktor)}` : punkteText(s.punkte);
+      const wert = s.faktor ? `×${bruch(s.faktor)}` : punkteText(s.punkte);
       return `<label class="schild ${i === liste.length - 1 ? "spitz-rechts" : "kerbe-rechts"}${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
     });
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>

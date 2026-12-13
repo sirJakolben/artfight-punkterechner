@@ -59,11 +59,11 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 
 ### F8 Kopiertext (E8)
 ```
-((15+5+15+15) * 2 + 15 + 5 + 5) * 0,75 = 94
+((15+5+15+15) * 2 + 15 + 5 + 5) * 3/4 = 94
 ```
 - Klammer: Charakterpunkte (Reihen + Body), ohne Nullen; `* N` nur bei Anzahl ≠ 1.
 - Danach `+ Bild-Boni` (Background, Thema, Story), ohne Nullen.
-- `* 0,75` nur bei Friendly Fire; äußere Klammer nur, wenn Bild-Boni vorhanden.
+- `* 3/4` nur bei Friendly Fire (Faktor als Bruch angezeigt, Nutzer 13.12.2026; auch im Schalter „×3/4“); äußere Klammer nur, wenn Bild-Boni vorhanden.
 - Ursprüngliches Nutzerformat `(… ) * 2 * 0,75` mit allem in einer Klammer gilt nicht mehr (E12).
 - Unvollständig → Zusatz „ (unvalide Eingabe)“.
 
@@ -106,7 +106,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Zähler (Charakteranzahl) oben unter „Bild“, in allen Formaten. Hellgrauer Rahmen läuft auch oben/unten um die blaugraue Mitte (5px).
 - Gültige Auswahl (alle Charakter-Reihen + Body gewählt): weiße Außenform samt Rahmen wird orange; sonst weiß.
 - Darunter Background als Pfeil-Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
-- Darunter Schalter wie Skizze `docs/referenz-knoepfe.webp`: alle drei in einer Reihe, gleich breit, greifen ineinander (rechts Kerbe, in die die Spitze des nächsten greift): Im Thema (+5) · mit Story (+5) · Friendly Fire (×0,75). Text endet vor der Kerbe, bricht sonst um.
+- Darunter Schalter wie Skizze `docs/referenz-knoepfe.webp`: alle drei in einer Reihe, gleich breit, greifen ineinander (rechts Kerbe, in die die Spitze des nächsten greift): Im Thema (+5) · mit Story (+5) · Friendly Fire (×3/4). Text endet vor der Kerbe, bricht sonst um.
 - Keine Punkte-Reihe mehr (E13).
 
 ### U5 Ergebnisleiste
