@@ -157,7 +157,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab { position: relative; flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 8px 6px 10px; background: none; color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
 .tab[aria-selected="true"] { padding-top: 20px; background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
-.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 20px; }
+.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: calc(18px + var(--abstand) / 2) 16px 20px; }   /* Inhalt ½ Knopfabstand tiefer (wie Bild-Karte) */
 .reihe + .reihe { margin-top: var(--abstand); }
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
@@ -217,7 +217,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .stepper.gueltig { background: var(--akzent); }
 .stepper.gueltig button:hover, .stepper.gueltig button:focus-visible { color: #fff; }
 .stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * var(--kerbe)); padding: 0 var(--kerbe); display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
-.karte-bild .stepper { margin-top: 12px; }
+.karte-bild .stepper { margin-top: calc(12px + var(--abstand) / 2); }   /* Gegenstück zur Body-Karte: Inhalt ½ Knopfabstand tiefer */
 
 /* Bild */
 .karte-bild { display: flex; flex-direction: column; }
