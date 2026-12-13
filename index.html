@@ -115,7 +115,7 @@ const GRAFIKEN = {
   --rahmen: 0px;           /* hellgrauer Rand um den blauen Teil (0 = kein Rand) */
   --spitze: 18px;          /* Pfeilspitze außen */
   --kerbe: 17px;           /* Spitzen des blauen Teils */
-  --grau: 49px;            /* (54px − 10 %) einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
+  --grau: 44px;            /* (54 → 49 → 44px, je − 10 %) einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
@@ -207,7 +207,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
 .schild-chibi { width: 110%; align-self: flex-start; margin-left: calc(var(--abstand) / 4); }   /* 10 % breiter als die Spalte; ¼ Knopfabstand eingerückt = bündig mit den Knöpfen der anderen Karten, ragt rechts über */
-.pfosten-spalte .schild { width: 80%; align-self: flex-end; }   /* Körperknöpfe 20 % schmaler, an der Figur ausgerichtet */
+.pfosten-spalte .schild { width: calc(110% * 1.1 / 1.5); align-self: flex-end; }   /* genau so breit wie der Chibi-Knopf (110 % der 1.1fr-Spalte), an der Figur ausgerichtet */
 .mensch-spalte { position: relative; }
 .figur-mensch { position: absolute; z-index: 1; left: 0; bottom: calc(6px - var(--abstand) / 4); display: block; width: 100%; height: 290px; object-fit: contain; }   /* bestimmt die Kartenhöhe nicht; rückt nur 1/4 Knopfabstand hoch, Knöpfe 1/2 */
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
