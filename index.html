@@ -201,7 +201,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .kerbe-rechts .schild-text { padding-right: calc(var(--spitze) + 4px); }   /* endet vor der Kerbe, in die der nächste Knopf greift */
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
-.schild-chibi { width: 110%; }   /* 10 % breiter als die Spalte, ragt mittig über */
+.schild-chibi { width: 110%; align-self: flex-start; }   /* 10 % breiter als die Spalte; linke Kante bündig mit den Knöpfen der anderen Karten, ragt rechts über */
 .pfosten-spalte .schild { width: 80%; align-self: flex-end; }   /* Körperknöpfe 20 % schmaler, an der Figur ausgerichtet */
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
