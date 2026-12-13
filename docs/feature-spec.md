@@ -54,7 +54,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl, je Body-Schild und Schalter sein Wert, Background gewählter Wert; Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvollständig“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
-| F9 | Button „Zurücksetzen“ im Kopf | Empfehlung |
+| F9 | ~~Button „Zurücksetzen“~~ entfernt (E15) | entschieden |
 | F10 | Optionale Namensfelder (Künstler:in, Angegriffene:r, Charakter) im Kopiertext | Q6 |
 
 ### F8 Kopiertext (E8)
@@ -125,7 +125,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Oberfläche Deutsch; Schema-Begriffe wie Vorlage 2025.
 - Optionen als Radio-Gruppen, Bild-Optionen als (versteckte) Checkboxen → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
 - Text in der ganzen App nicht markierbar (`user-select: none`, kein Lange-Drücken-Menü), damit Klicks nicht als Markieren enden.
-- Kopf nur Titel + Zurücksetzen; keine Event-/Team-Zeile (App neutral, wiederverwendbar; E10).
+- Kopf nur Titel (kein Zurücksetzen, E15); keine Event-/Team-Zeile (App neutral, wiederverwendbar; E10).
 - Body-Schilder: graue Form und blauer Teil getrennt von Punkten und Schrift (eigene Ebenen); Schrift immer über der Linie, auch wo die Linie über dem Schild liegt.
 
 ## Technik
@@ -175,6 +175,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | E12 | Anzahl nur × Charakterpunkte; Bild-Boni (Background, Thema, Story) einmal pro Bild (Nutzer 13.12.2026) | E7 (teilw.) |
 | E13 | Einheitlicher Knopf-Stil (Pfeilfeld mit Punkten links), alle Punktboxen und die Punkte-Reihe der Bild-Karte entfernt (Nutzer 13.12.2026) | — |
 | E14 | UI-Labels Color: „Monochrome“ statt „Black & White“, „Greyscale“ statt „Greyscale mit/ohne Akzentfarbe“ (Ausnahme von E1; Nutzer 13.12.2026). „Monochrome“ mit weicher Trennstelle (Mono-chrome) | E1 (teilw.) |
+| E15 | Kein Zurücksetzen-Knopf (Nutzer 13.12.2026); neu laden setzt zurück | F9 |
 | E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
 | E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 

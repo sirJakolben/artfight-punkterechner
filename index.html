@@ -130,8 +130,6 @@ button, input { font: inherit; }
 .app { position: relative; max-width: 1600px; margin: 0 auto; padding: 16px 12px 0; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(--akzent); }
-.reset { margin-left: auto; border: 1px solid var(--option-dunkel); background: none; color: var(--schrift-hell); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
-.reset:hover { border-color: var(--option); }
 
 .karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
 @media (max-width: 699px) {
@@ -250,7 +248,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 <div class="app" id="app">
   <header>
     <h1>Artfight Rechner</h1>
-    <button class="reset" id="reset" type="button">Zurücksetzen</button>
   </header>
   <main class="karten">
     <section class="karte-charakter" id="karte-charakter" aria-label="Charakter"></section>
@@ -647,7 +644,6 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     if (t.dataset.tab) { z.tab = t.dataset.tab; render(); }
     else if (t.id === "weniger") { z.anzahl = Math.max(SCHEMA.anzahl.min, z.anzahl - 1); render(); }
     else if (t.id === "mehr") { z.anzahl = Math.min(SCHEMA.anzahl.max, z.anzahl + 1); render(); }
-    else if (t.id === "reset") { z = neuerZustand(); render(); }
   });
 
   /* Pfeiltasten zwischen Tabs */
