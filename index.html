@@ -110,11 +110,11 @@ const GRAFIKEN = {
   --schrift-hell: #ece6da;
   --leer: #262321;
   /* Einheitlicher Knopf-Stil: hellgraues Punktefeld links (Pfeilspitze), blaugrauer Teil mit Kerbe */
-  /* Maße wie beim Charakterzähler: 49px hoch (15 % dünner als zuvor 58px), Spitze/Kerbe mitskaliert = gleicher Winkel; kein Rand um den blauen Teil */
-  --hoehe: 49px;
+  /* Maße wie beim Charakterzähler: 44px hoch (58 → 49 → 44px), Spitze/Kerbe mitskaliert = gleicher Winkel; kein Rand um den blauen Teil */
+  --hoehe: 44px;
   --rahmen: 0px;           /* hellgrauer Rand um den blauen Teil (0 = kein Rand) */
-  --spitze: 20px;          /* Pfeilspitze außen */
-  --kerbe: 19px;           /* Spitzen des blauen Teils */
+  --spitze: 18px;          /* Pfeilspitze außen */
+  --kerbe: 17px;           /* Spitzen des blauen Teils */
   --grau: 54px;            /* einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
@@ -200,7 +200,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .kerbe-rechts .schild-text { padding-right: calc(var(--spitze) + 4px); }   /* endet vor der Kerbe, in die der nächste Knopf greift */
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
-.schild-chibi { width: 100%; }
+.schild-chibi { width: 110%; }   /* 10 % breiter als die Spalte, ragt mittig über */
+.pfosten-spalte .schild { width: 80%; align-self: flex-end; }   /* Körperknöpfe 20 % schmaler, an der Figur ausgerichtet */
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
@@ -226,6 +227,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 @media (max-width: 520px) {
   .segment { font-size: 15px; padding: 4px; }
   .schalter .schild-text { font-size: 13px; }
+}
+/* Schmale Body-Karte (Handy und Querformat knapp über 1100px): Schrift der Körperknöpfe kleiner */
+.body-grid { container-type: inline-size; }
+@container (max-width: 380px) {
+  .pfosten-spalte .schild-text { font-size: 13px; padding: 0 5px 0 2px; white-space: normal; }
 }
 
 /* Ergebnis */
