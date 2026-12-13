@@ -195,7 +195,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
    Maße der Figuren: Mensch 223×640, rechter Fuß (vom Betrachter) bei 73,5 % der Breite, Knöchel 10,2 % über dem Boden. */
 .body-grid { --fh: 330px; --fw: calc(var(--fh) * 223 / 640); --cw: calc(var(--fh) * .31); --cr: max(0px, calc(var(--cw) / 2 - .265 * var(--fw)));
   display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; margin-top: 10px; }
-.pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px;
+.pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--abstand) * .8); padding: calc(26px - var(--abstand) / 2) 0 8px;
   --kb: calc((100cqw - 16px) * .37);   /* Knopfbreite */
   /* Schritt je Zusatzfeld: halbes Punktefeld + Trenner; wird enger, wenn sonst kein Platz */
   --schritt: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - var(--kb) - 8px - var(--fw) - var(--cr)) / max(1, var(--n))))); }
