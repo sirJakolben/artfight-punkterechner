@@ -68,7 +68,7 @@ const SCHEMA = {
     ],
     faktor: { id: "attack", label: "Attack", art: "schalter", anLabel: "Friendly Fire", ausLabel: "Normaler Angriff", faktor: 0.75 }
   },
-  anzahl: { min: 1, max: 20 }
+  anzahl: { min: 1, max: 7 }
 };
 
 /* Discord-Activity: Application ID aus dem Discord Developer Portal (öffentlich, kein Geheimnis).
@@ -170,7 +170,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
-.stern { color: var(--warnung); font-size: 24px; line-height: 1; padding-top: 6px; }   /* Pflichtreihe ohne Auswahl */
+.stern { color: var(--warnung); font-size: 48px; font-weight: 700; line-height: 1; padding-top: 2px; }   /* Pflichtreihe ohne Auswahl */
 .leiste .segmente { flex: 1; margin: 0 0 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 .leiste .segment { min-height: 0; }
 .leiste .segment { font-size: 15px; }
@@ -186,11 +186,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .segment input, .schild input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* Body */
-/* Block aus Knöpfen + Figur mittig; Zusatzfelder (weitere Charaktere) links der Knöpfe schieben ihn nach rechts.
+/* Block aus Knöpfen + Figur rechtsbündig, bleibt stehen; Zusatzfelder (weitere Charaktere) wachsen links der Knöpfe.
    Maße der Figuren: Mensch 223×640, rechter Fuß (vom Betrachter) bei 73,5 % der Breite, Knöchel 10,2 % über dem Boden. */
 .body-grid { --fh: 330px; --fw: calc(var(--fh) * 223 / 640); --cw: calc(var(--fh) * .31); --cr: max(0px, calc(var(--cw) / 2 - .265 * var(--fw)));
-  display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-top: 10px; }
-.pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px calc(var(--n) * var(--schritt));
+  display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px;
   --kb: calc((100cqw - 16px) * .37);   /* Knopfbreite */
   /* Schritt je Zusatzfeld: halbes Punktefeld + Trenner; wird enger, wenn sonst kein Platz */
   --schritt: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - var(--kb) - 8px - var(--fw) - var(--cr)) / max(1, var(--n))))); }
@@ -215,26 +215,28 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
 .pfosten-spalte .schild { width: var(--kb); }
-/* Zusatzfeld je weiterem Charakter mit diesem Körperformat: weißer Streifen (halbes Punktefeld) + Trenner,
-   links vor dem Knopf; auch im Charakterzähler. Dunkler Teil = Trenner (rechts im Streifen). */
-.extra { position: absolute; top: 0; bottom: 0; width: calc(var(--sp) + var(--d)); background: var(--badge); clip-path: polygon(0 50%, var(--sp) 0, 100% 0, calc(100% - var(--sp)) 50%, 100% 100%, var(--sp) 100%); }
-.extra::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: calc(var(--sp) + var(--tw)); background: var(--karte); clip-path: inherit; }
+/* Zusatzfeld je weiterem Charakter mit diesem Körperformat: weißer Streifen, links vor dem Knopf; auch im Charakterzähler.
+   Schritt --d = Streifen + Trenner; der Trenner ist eine Lücke (zeigt, was dahinter liegt). */
+.extra { position: absolute; top: 0; bottom: 0; width: calc(var(--sp) + var(--d) - var(--tw)); background: var(--badge); clip-path: polygon(0 50%, var(--sp) 0, 100% 0, calc(100% - var(--sp)) 50%, 100% 100%, var(--sp) 100%); }
 .schild .extra { --sp: var(--spitze); --d: var(--schritt); --tw: min(var(--trenner), var(--schritt) / 2); left: calc(-1 * var(--j) * var(--schritt)); }
 .mensch-spalte { position: relative; flex: none; margin: 0 var(--cr) 0 0; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: var(--fw); height: var(--fh); }
-.figur-chibi { position: absolute; z-index: 1; display: block; width: var(--cw); height: auto; left: calc(.735 * var(--fw) - var(--cw) / 2); bottom: calc(.102 * var(--fh)); }   /* Mitte am rechten Fuß, Füße auf Knöchelhöhe */
+.figur-chibi { position: absolute; z-index: 1; display: block; width: var(--cw); height: auto; left: calc(.735 * var(--fw) - var(--cw) / 2); bottom: calc(.102 * var(--fh) - var(--abstand)); }   /* Mitte am rechten Fuß, Füße einen Knopfabstand unter Knöchelhöhe */
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { --zs: calc(var(--spitze) + 4px); position: relative; container-type: inline-size; display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
 /* Zusatzfelder je weiterem Charakter abwechselnd links (L) und rechts (R), innen vor den Spitzen der Mitte, innerhalb des Rahmens;
-   Schritt wird enger, wenn sonst kein Platz */
-.stepper { --ss: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) - var(--text)) / max(1, var(--L) + var(--R)))));
+   die blaue Mitte reicht unter die Felder, Trenner-Lücken zeigen Blau. Schritt wird enger, wenn sonst kein Platz */
+.stepper { --frei: 16px;   /* so weit dürfen Zusatzfelder in die −/+-Fläche ragen */
+  --ss: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) + 2 * var(--frei) - var(--text)) / max(1, var(--L) + var(--R)))));
+  --bl: calc(var(--punkte-breite) + max(0px, var(--L) * var(--ss) - var(--frei)));   /* Breite der −-Fläche */
+  --br: calc(var(--punkte-breite) + max(0px, var(--R) * var(--ss) - var(--frei)));   /* Breite der +-Fläche */
   --text: 147px; }   /* Platz für „N Charaktere“ */
 .stepper.zweistellig { --text: 160px; }
-.stepper .weniger { width: calc(var(--punkte-breite) + var(--L) * var(--ss)); padding: 0 calc(var(--kerbe) + var(--L) * var(--ss)) 0 8px; }
-.stepper .mehr { width: calc(var(--punkte-breite) + var(--R) * var(--ss)); padding: 0 8px 0 calc(var(--kerbe) + var(--R) * var(--ss)); }
-.stepper .extra { --sp: var(--kerbe); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); top: 5px; bottom: 5px; left: calc(var(--punkte-breite) - var(--kerbe) + (var(--L) - var(--j)) * var(--ss)); }
-.stepper .extra.rechts { left: auto; right: calc(var(--punkte-breite) - var(--kerbe) + (var(--R) - var(--j)) * var(--ss)); transform: scaleX(-1); }
+.stepper .weniger { width: var(--bl); padding: 0 calc(var(--kerbe) + var(--L) * var(--ss)) 0 8px; }
+.stepper .mehr { width: var(--br); padding: 0 8px 0 calc(var(--kerbe) + var(--R) * var(--ss)); }
+.stepper .extra { --sp: var(--kerbe); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); z-index: 1; top: 5px; bottom: 5px; left: calc(var(--bl) - var(--kerbe) - var(--j) * var(--ss)); }   /* über der blauen Mitte (clip-path = eigene Ebene) */
+.stepper .extra.rechts { left: auto; right: calc(var(--br) - var(--kerbe) - var(--j) * var(--ss)); transform: scaleX(-1); }
 .stepper button:hover:not(:disabled), .stepper button:focus-visible { outline: none; color: #b8650c; }
 .stepper button:disabled { cursor: default; color: #a39d97; }   /* erst bei gültiger Eingabe änderbar */
 /* Rahmen: 5px hellgraue Fläche oben/unten zusätzlich um die blaugraue Mitte; Mitte hat Standardhöhe */
@@ -242,7 +244,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
 .stepper.gueltig { background: var(--akzent); }
 .stepper.gueltig button:hover:not(:disabled), .stepper.gueltig button:focus-visible { color: #fff; }
-.stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * var(--kerbe)); padding: 0 var(--kerbe); display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
+.stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * (var(--kerbe) + var(--R) * var(--ss))) 0 calc(-1 * (var(--kerbe) + var(--L) * var(--ss))); padding: 0 calc(var(--kerbe) + var(--R) * var(--ss)) 0 calc(var(--kerbe) + var(--L) * var(--ss)); display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
 .karte-bild .stepper { margin-top: calc(12px + var(--abstand) / 2); }   /* Gegenstück zur Body-Karte: Inhalt ½ Knopfabstand tiefer */
 
 /* Bild */
