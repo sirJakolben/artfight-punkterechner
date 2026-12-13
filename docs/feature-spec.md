@@ -37,8 +37,8 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 - Attack (Multiplikator): Normaler Angriff ×1 · Friendly Fire ×0,75
 
 ### S3 Gesamt
-`Gesamt = runden((Charakter × Anzahl + Background + Thema + Story) × Attack)`
-- Charakter = Punkte des detailliertesten Charakters im Bild; alle Charaktere zählen gleich (E4).
+`Gesamt = runden((Σ je Charakter (Reihen + eigenes Body) + Background + Thema + Story) × Attack)`
+- Reihen (Style/Shading/Color/Texture) gelten für alle Charaktere gleich; Body je Charakter eigenes Format (E16, ersetzt E4 teilw.). Alle gleich → wie früher Charakter × Anzahl.
 - Anzahl multipliziert nur die Charakterpunkte; Background, Thema, Story zählen einmal pro Bild (E12, ersetzt Teil von E7).
 - Runden auf ganze Punkte, ,5 aufrunden: 127,5 → 128 (E7).
 - Friendly Fire auf ganzes Ergebnis (aus Nutzerbeispiel E7; Q1 damit erledigt).
@@ -48,10 +48,11 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 |---|---|---|
 | F1 | Charakter-Karte: Tab wählen (Drawing/Painting/3D), dann je Reihe genau 1 Option; nur Reihen des Tabs sichtbar | entschieden |
 | F2 | Tab- oder Style-Wechsel setzt Auswahl in nicht mehr sichtbaren Reihen zurück; sichtbare Auswahl bleibt | Empfehlung |
-| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Charakterpunkte × N (Bild-Boni nicht); Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E12) |
+| F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); erst bei gültiger Eingabe bedienbar (sonst gesperrt); Charakterpunkte je Charakter (Bild-Boni nicht); Body je Charakter wählbar (F10) | entschieden (E4, E12, E16) |
+| F10 | Body je Charakter: Liste `koerper` (1 Format je Charakter, zuletzt hinzugefügt/geändert am Ende). + = neuer Charakter mit zuletzt gewähltem Format; − = letzter fällt weg; Klick auf anderes Format = letzter wechselt dorthin (auch auf schon leuchtendes). Alle gewählten Formate leuchten; Mensch-Figur zeigt größtes gewähltes (Fullbody ⊃ 3/4 ⊃ Half ⊃ Portrait), Chibi-Figur orange wenn Chibi dabei | entschieden (E16) |
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
-| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (mit +; ohne Auswahl „–“, weil Pflichtangabe; nie leer), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
+| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (mit +; ohne Auswahl statt Punkten von links roter Streifen in Trennerform, echter Trenner, Rest weiß, weil Pflichtangabe), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvalide Eingabe“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | ~~Button „Zurücksetzen“~~ entfernt (E15) | entschieden |
@@ -60,10 +61,11 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 ### F8 Kopiertext (E8)
 ```
 ((15+5+15+15) * 2 + 15 + 5 + 5) * 3/4 = 94
+((15+5+15+15) * 2 + (15+5+15+25) + 15) * 3/4 = 120
 ```
-- Klammer: Charakterpunkte (Reihen + Body), ohne Nullen; `* N` nur bei Anzahl ≠ 1.
+- Je Body-Format eine Klammer: Charakterpunkte (Reihen + Body), ohne Nullen; `* N` nur bei N ≠ 1; Klammern in Schema-Reihenfolge (Portrait … Chibi) mit „ + “ verbunden.
 - Danach `+ Bild-Boni` (Background, Thema, Story), ohne Nullen.
-- `* 3/4` nur bei Friendly Fire (Faktor als Bruch angezeigt, Nutzer 13.12.2026; auch im Schalter „×3/4“); äußere Klammer nur, wenn Bild-Boni vorhanden.
+- `* 3/4` nur bei Friendly Fire (Faktor als Bruch angezeigt, Nutzer 13.12.2026; auch im Schalter „×3/4“); äußere Klammer nur, wenn Bild-Boni oder mehrere Body-Klammern vorhanden.
 - Ursprüngliches Nutzerformat `(… ) * 2 * 0,75` mit allem in einer Klammer gilt nicht mehr (E12).
 - Unvollständig → Zusatz „ (unvalide Eingabe)“.
 
@@ -76,7 +78,8 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: weißes Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Blauer Teil ohne hellgrauen Rand (Nutzer: Rand wieder weg; CSS `--rahmen` 0). Einheitlich für alle Knöpfe und den Charakterzähler: Höhe 44px (`--hoehe`; 13.12. 58 → 49 → 44px), Spitze 18px (`--spitze`), Kerbe 17px (`--kerbe`) mitskaliert = gleicher Winkel, weißes Feld in der Mitte 44px breit (`--grau`; 13.12. 54 → 49 → 44px; `--punkte-breite` = grau + kerbe = 61px). Körperknöpfe (Head–Fullbody) 5 % breiter als der Chibi-Knopf (110 % × 1,1/1,5 × 1,05 der Spalte ≈ 84,7 %), Zuwachs nach rechts (Abstand Chibi–Fullbody bleibt), rechts an der Figur, rechts spitz wie Chibi; Chibi-Knopf 110 % der Spalte (Nutzer: Chibi nicht schmaler, sondern breiter), ¼ Knopfabstand eingerückt, linke Kante bündig mit den Knöpfen der anderen Karten, ragt rechts über. Body-Karte < 380px breit (Handy, 800px-Layout, Querformat knapp über 1100px): Schrift der Körperknöpfe 12px, darf umbrechen, Innenabstand so, dass Text nicht in Kerbe/Spitze ragt (Container-Query). Senkrechter Abstand zwischen Knöpfen überall 31px (`--abstand`; erste Karte 26px + 20 %): Style-Reihen, Körperknöpfe, Bild-Karte (Zähler → Background → Schalter). Körperknöpfe unten bündig → Chibi auf Höhe von Fullbody. Body-Karte: Knöpfe und Chibi ½ Knopfabstand höher, Menschfigur nur ¼ (bestimmt Kartenhöhe nicht, absolut positioniert); Chibi-Figur mittig über Chibi-Knopf. Bild-Karte und Charakter-Karte umgekehrt: Inhalt ½ Knopfabstand tiefer (Abstand Überschrift/Tabs → erster Knopf). Alle Karten unten ½ Knopfabstand mehr Innenabstand. Charakterzähler: blaugraue Mitte in Standarddicke (`--hoehe`), 5px Rahmen zusätzlich außen (gesamt 54px), Außenspitze `--spitze` + 4px = gleicher Winkel. Schalter-Reihe: Kerbe rechts für den nächsten Knopf, letzter (Friendly Fire) endet spitz wie Style-Leisten; Trennstreifen zwischen den Schaltern 0,35 × Knopfabstand ≈ 11px breit (waagerecht gemessen; ½ Knopfabstand minus 30 %); Schalter-Reihe < 400px breit: Schrift 13px, Innenabstand knapper, jedes Wort eigene Zeile (z. B. „mit / Story“) (Container-Query). Knöpfe in Charakter- und Bild-Karte links/rechts je ¼ Knopfabstand eingerückt, Chibi-Knopf links ebenso. Ziel ohne Textüberlauf: 360–1600px; bei 320px laufen „Friendly Fire“, „Im Thema“, „Fullbody“ knapp über.
+- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: weißes Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Blauer Teil ohne hellgrauen Rand (Nutzer: Rand wieder weg; CSS `--rahmen` 0). Einheitlich für alle Knöpfe und den Charakterzähler: Höhe 44px (`--hoehe`; 13.12. 58 → 49 → 44px), Spitze 18px (`--spitze`), Kerbe 17px (`--kerbe`) mitskaliert = gleicher Winkel, weißes Feld in der Mitte 44px breit (`--grau`; 13.12. 54 → 49 → 44px; `--punkte-breite` = grau + kerbe = 61px). Körperknöpfe (Portrait–Fullbody, Chibi darunter) alle gleich breit: 37 % von (Body-Inhalt − 16px), rechts spitz. Body-Karte < 380px breit (Handy, 800px-Layout, Querformat knapp über 1100px): Schrift der Körperknöpfe 12px, darf umbrechen, Innenabstand so, dass Text nicht in Kerbe/Spitze ragt (Container-Query). Senkrechter Abstand zwischen Knöpfen überall 31px (`--abstand`; erste Karte 26px + 20 %): Style-Reihen, Körperknöpfe, Bild-Karte (Zähler → Background → Schalter). Body-Karte: Block aus Knopfspalte + Figur waagerecht mittig (Zusatzfelder links schieben ihn nach rechts); Menschfigur 330px hoch, unten bündig; Chibi-Figur (Breite 31 % der Menschhöhe) vor dem Menschen, Mitte auf rechtem Fuß (vom Betrachter, 73,5 % der Bildbreite), Füße auf Knöchelhöhe (10,2 % über Boden); Platz für überstehenden Chibi rechts reserviert.
+- **Zusatzfelder (F10):** je weiterem Charakter mit gleichem Format links vor dem Knopf ein weißer Streifen (halbes Punktefeld, 22px) + Trenner (`--trenner`, wie Bild-Schalter); fehlt Platz, wird der Schritt enger (min 2px), Trenner höchstens halber Schritt. Im Zähler ebenso je weiterem Charakter ein Streifen, abwechselnd links/rechts (zuerst links), innen an der Außenspitze; Mitte behält Platz für „20 Charaktere“. Bild-Karte und Charakter-Karte umgekehrt: Inhalt ½ Knopfabstand tiefer (Abstand Überschrift/Tabs → erster Knopf). Alle Karten unten ½ Knopfabstand mehr Innenabstand. Charakterzähler: blaugraue Mitte in Standarddicke (`--hoehe`), 5px Rahmen zusätzlich außen (gesamt 54px), Außenspitze `--spitze` + 4px = gleicher Winkel. Schalter-Reihe: Kerbe rechts für den nächsten Knopf, letzter (Friendly Fire) endet spitz wie Style-Leisten; Trennstreifen zwischen den Schaltern 0,35 × Knopfabstand ≈ 11px breit (waagerecht gemessen; ½ Knopfabstand minus 30 %); Schalter-Reihe < 400px breit: Schrift 13px, Innenabstand knapper, jedes Wort eigene Zeile (z. B. „mit / Story“) (Container-Query). Knöpfe in Charakter- und Bild-Karte links/rechts je ¼ Knopfabstand eingerückt, Chibi-Knopf links ebenso. Ziel ohne Textüberlauf: 360–1600px; bei 320px laufen „Friendly Fire“, „Im Thema“, „Fullbody“ knapp über.
 - Punktefeld zeigt: Charakter-Reihen den Wert der Auswahl (Style ohne „+“), Body-Schilder und Schalter ihren Wert, Background den gewählten Wert; nichts gewählt = leer.
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#ffffff` (13.12. von Hellgrau `#d9d9d9` auf Weiß, Nutzer: „alles weiß statt hellgrau“).
 - Keine Winter-Deko (E3).
@@ -88,16 +91,17 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body + 26px, damit der Kringel nicht in die Charakter-Karte ragt) einen Kringel (Schleife), endet in Schildmitte. Nur bei gültiger Auswahl vom gewählten Body-Schild weiter: Chibi → Zähler gleiche S-Kurve wie zwischen den Reihen; Menschen-Schilder in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
 - **Variation:** Kringel (Größe, Rundung, Lage) und Wellen (Ausholrichtung, Ausschlag, Mittelpunkt) je Verbindung verschieden; fester Pseudo-Zufall aus dem Verbindungsschlüssel → gleiche Auswahl = gleiche Form, kein Springen beim Größe-Ändern.
 - **Kringel-Drehrichtung:** nur von letzter Reihe abhängig, nicht vom Body: linke Option (Black & White / No Texture) → nach rechts, rechte Option (Color / Textured) → nach links, mittlere (Greyscale) → 50/50, einmal beim Auswählen gewürfelt.
-- **Weben:** Linie liegt über Head und 3/4 Body, unter Half Body und Fullbody (1./3. Schild unter, 2./4. über der Linie); Chibi-Figur, -Schild und Menschen-Figur über der Linie.
+- **Weben:** 1./3./5. Schild (Portrait, 3/4 Body, Chibi) unter, 2./4. (Half Body, Fullbody) über der Linie; Figuren über der Linie.
+- **Mehrere Formate (F10):** nur eine Linie, zum zuletzt hinzugefügten/geänderten Format (Klasse `letzte`), und von dort zum Zähler.
 - Linie Body → Zähler (alle Formate) nur bei gültiger Auswahl; wird die Auswahl unvollständig, blendet sie aus.
 - **Pfad im Querformat:** zwischen Karten rechtwinklig mit weichen Squircle-Ecken (r 18px), nie über/unter den Karten. Letzte Reihe → kurz runter → waagerecht in Lücke Charakter|Body → senkrecht runter auf Höhe unter letztem Body-Schild → waagerecht zur Spalte des gewählten Schilds → von unten senkrecht (durch Schilder webend) zum Schild. Weiter: senkrecht hoch auf Höhe der Überschrift „Body“ (über Head und Figur; liegt die Überschrift im Weg, vorher waagerecht rechts daran vorbei) → waagerecht in Lücke Body|Bild → senkrecht auf Zählerhöhe → waagerecht in die linke Zählerspitze.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
 - Nur Überschrift „Body“, keine Punktbox.
-- Mitte: Schilder im Knopf-Stil (Spitze links und rechts) untereinander: Portrait, Half Body, 3/4 Body, Fullbody, je mit Punktefeld. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
+- Links: Schilder im Knopf-Stil (Spitze links und rechts) untereinander: Portrait, Half Body, 3/4 Body, Fullbody, Chibi, je mit Punktefeld; versteckte Checkboxen (mehrere leuchten bei F10). Kein Pfosten; die Pfad-Linie führt zum zuletzt gewählten Schild.
 - Rechts: Menschen-Figur (Nutzergrafik): gewählter Bereich orange (Head, Half Body, 3/4 Body, Fullbody je eigenes Bild), sonst dunkel.
-- Links: Chibi-Figur (Nutzergrafik) über Schild „Chibi“ (Knopf-Stil, Spitze auch rechts). Chibi gewählt → Chibi orange mit Gesicht, Mensch dunkel.
+- Chibi-Figur (Nutzergrafik) steht vor dem rechten Fuß des Menschen (U1). Chibi gewählt → Chibi orange mit Gesicht.
 - (verschoben) Stepper „− N Charaktere +“ steht in der Bild-Karte (U4); Form wie Referenz: weiße Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Weiße ragen (innere Kante schräg).
 
 ### U4 Karte „Pro Bild“
@@ -154,6 +158,8 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | 11 | wie 1 + mit Story | (25+5+15+25+5+5+5) = 85 |
 | 12 | wie 6 + mit Story | ((15+5+15+15) * 2 + 15 + 5 + 5) * 0,75 = 93,75 → 94 |
 | 13 | wie 1, ×5, Detailed BG, Im Thema, mit Story | (25+5+15+25) * 5 + 15 + 5 + 5 = 375 |
+| 14 | Clean Sketch + Flat + Color; Body Half Body, Half Body, Chibi; Detailed BG; Friendly Fire | ((15+5+15+15) * 2 + (15+5+15+15) + 15) * 3/4 = 123,75 → 124 (Klammern: Half Body ×2, dann Chibi) |
+| 15 | 3× Half Body, Klick Fullbody | Half Body ×2 + Fullbody ×1, beide leuchten; − → 3. fällt weg → Half Body ×2 |
 
 ## Nicht-Ziele (erste Version)
 - Speichern von Angriffen, Ranglisten, Team-Gesamtstände
@@ -176,6 +182,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | E13 | Einheitlicher Knopf-Stil (Pfeilfeld mit Punkten links), alle Punktboxen und die Punkte-Reihe der Bild-Karte entfernt (Nutzer 13.12.2026) | — |
 | E14 | UI-Labels Color: „Monochrome“ statt „Black & White“, „Greyscale“ statt „Greyscale mit/ohne Akzentfarbe“ (Ausnahme von E1; Nutzer 13.12.2026). „Monochrome“ mit weicher Trennstelle (Mono-chrome) | E1 (teilw.) |
 | E15 | Kein Zurücksetzen-Knopf (Nutzer 13.12.2026); neu laden setzt zurück | F9 |
+| E16 | Body je Charakter wählbar (F10); Formel gruppiert nach Body-Format; eine Pfad-Linie; Zähler erst bei gültiger Eingabe (Nutzer 13.12.2026) | E4 (teilw.) |
 | E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
 | E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 

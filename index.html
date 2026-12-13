@@ -118,6 +118,8 @@ const GRAFIKEN = {
   --grau: 44px;            /* (54 → 49 → 44px, je − 10 %) einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
+  --trenner: calc(var(--abstand) * .35);   /* Trennstreifen zwischen Knöpfen (waagerecht gemessen) */
+  --warnung: #e5483b;      /* roter Pfeil: Pflichtreihe noch ohne Auswahl */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   --serif: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -167,6 +169,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
+.punkte.fehlt { position: relative; }
+/* Pflichtreihe ohne Auswahl: von links roter Streifen, Trenner, dann Weiß (Form wie Trenner der Bild-Schalter) */
+.punkte.fehlt::before, .punkte.fehlt::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--spitze) + var(--trenner)); clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--spitze) 100%); }
+.punkte.fehlt::before { left: 0; background: var(--warnung); }
+.punkte.fehlt::after { left: var(--trenner); background: var(--karte); }
 .leiste .segmente { flex: 1; margin: 0 0 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 .leiste .segment { min-height: 0; }
 .leiste .segment { font-size: 15px; }
@@ -182,10 +189,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .segment input, .schild input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* Body */
-.body-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, .85fr); gap: 8px; margin-top: 10px; }
-.chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
-.figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; align-self: flex-start; margin-left: calc(var(--abstand) / 4 + 55% - min(55px, 50%)); }   /* mittig über dem Chibi-Knopf (110 % breit, eingerückt) */
-.pfosten-spalte { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px; }   /* unten bündig: Fullbody auf Höhe von Chibi; oben halber Knopfabstand weniger = alles rückt hoch */
+/* Block aus Knöpfen + Figur mittig; Zusatzfelder (weitere Charaktere) links der Knöpfe schieben ihn nach rechts.
+   Maße der Figuren: Mensch 223×640, rechter Fuß (vom Betrachter) bei 73,5 % der Breite, Knöchel 10,2 % über dem Boden. */
+.body-grid { --fh: 330px; --fw: calc(var(--fh) * 223 / 640); --cw: calc(var(--fh) * .31); --cr: max(0px, calc(var(--cw) / 2 - .265 * var(--fw)));
+  display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px calc(var(--n) * var(--schritt));
+  --kb: calc((100cqw - 16px) * .37);   /* Knopfbreite */
+  /* Schritt je Zusatzfeld: halbes Punktefeld + Trenner; wird enger, wenn sonst kein Platz */
+  --schritt: max(2px, min(calc(var(--grau) / 2 + var(--trenner)), calc((100cqw - var(--kb) - 8px - var(--fw) - var(--cr)) / max(1, var(--n))))); }
 /* Schild (Body, Chibi, Bild-Schalter) im Knopf-Stil: graue Form + blauer Teil als eigene Ebenen,
    Punkte und Schrift darüber (immer über der Linie) */
 .schild { position: relative; z-index: 1; height: var(--hoehe); display: flex; align-items: center; color: var(--schrift-dunkel); font-size: 15px; line-height: 1.05; cursor: pointer; }
@@ -206,21 +217,31 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .kerbe-rechts .schild-text { padding-right: calc(var(--spitze) + 4px); }   /* endet vor der Kerbe, in die der nächste Knopf greift */
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
-.schild-chibi { width: 110%; align-self: flex-start; margin-left: calc(var(--abstand) / 4); }   /* 10 % breiter als die Spalte; ¼ Knopfabstand eingerückt = bündig mit den Knöpfen der anderen Karten, ragt rechts über */
-.pfosten-spalte .schild { width: calc(110% * 1.1 / 1.5 * 1.05); margin-right: calc(-110% * 1.1 / 1.5 * .05); align-self: flex-end; }   /* 5 % breiter als der Chibi-Knopf (110 % der 1.1fr-Spalte); wächst nach rechts, Abstand zu Chibi bleibt */
-.mensch-spalte { position: relative; }
-.figur-mensch { position: absolute; z-index: 1; left: 0; bottom: calc(6px - var(--abstand) / 4); display: block; width: 100%; height: 290px; object-fit: contain; }   /* bestimmt die Kartenhöhe nicht; rückt nur 1/4 Knopfabstand hoch, Knöpfe 1/2 */
+.pfosten-spalte .schild { width: var(--kb); }
+/* Zusatzfeld je weiterem Charakter mit diesem Körperformat: weißer Streifen (halbes Punktefeld) + Trenner,
+   links vor dem Knopf; auch im Charakterzähler. Dunkler Teil = Trenner (rechts im Streifen). */
+.extra { position: absolute; top: 0; bottom: 0; width: calc(var(--sp) + var(--d)); background: var(--badge); clip-path: polygon(0 50%, var(--sp) 0, 100% 0, calc(100% - var(--sp)) 50%, 100% 100%, var(--sp) 100%); }
+.extra::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: calc(var(--sp) + var(--tw)); background: var(--karte); clip-path: inherit; }
+.schild .extra { --sp: var(--spitze); --d: var(--schritt); --tw: min(var(--trenner), var(--schritt) / 2); left: calc(-1 * var(--j) * var(--schritt)); }
+.mensch-spalte { position: relative; flex: none; margin: 0 var(--cr) 0 0; }
+.figur-mensch { position: relative; z-index: 1; display: block; width: var(--fw); height: var(--fh); }
+.figur-chibi { position: absolute; z-index: 1; display: block; width: var(--cw); height: auto; left: calc(.735 * var(--fw) - var(--cw) / 2); bottom: calc(.102 * var(--fh)); }   /* Mitte am rechten Fuß, Füße auf Knöchelhöhe */
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
-.stepper { --zs: calc(var(--spitze) + 4px); display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
+.stepper { --zs: calc(var(--spitze) + 4px); position: relative; container-type: inline-size; display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
-.stepper .weniger { padding: 0 var(--kerbe) 0 8px; }
-.stepper .mehr { padding: 0 8px 0 var(--kerbe); }
-.stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
+/* Zusatzfelder je weiterem Charakter abwechselnd links (L) und rechts (R); Schritt wird enger, wenn sonst kein Platz */
+.stepper { --ss: max(2px, min(calc(var(--grau) / 2 + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) - 145px) / (2 * max(1, var(--L)))))); }
+.stepper .weniger { width: calc(var(--punkte-breite) + var(--L) * var(--ss)); padding: 0 var(--kerbe) 0 calc(8px + var(--L) * var(--ss)); }
+.stepper .mehr { width: calc(var(--punkte-breite) + var(--R) * var(--ss)); padding: 0 calc(8px + var(--R) * var(--ss)) 0 var(--kerbe); }
+.stepper .extra { --sp: var(--zs); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); left: calc((var(--j) - 1) * var(--ss)); }
+.stepper .extra.rechts { left: auto; right: calc((var(--j) - 1) * var(--ss)); transform: scaleX(-1); }
+.stepper button:hover:not(:disabled), .stepper button:focus-visible { outline: none; color: #b8650c; }
+.stepper button:disabled { cursor: default; color: #a39d97; }   /* erst bei gültiger Eingabe änderbar */
 /* Rahmen: 5px hellgraue Fläche oben/unten zusätzlich um die blaugraue Mitte; Mitte hat Standardhöhe */
 .stepper { padding: 5px 0; }
 /* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
 .stepper.gueltig { background: var(--akzent); }
-.stepper.gueltig button:hover, .stepper.gueltig button:focus-visible { color: #fff; }
+.stepper.gueltig button:hover:not(:disabled), .stepper.gueltig button:focus-visible { color: #fff; }
 .stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * var(--kerbe)); padding: 0 var(--kerbe); display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
 .karte-bild .stepper { margin-top: calc(12px + var(--abstand) / 2); }   /* Gegenstück zur Body-Karte: Inhalt ½ Knopfabstand tiefer */
 
@@ -229,7 +250,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .bild-leiste { margin-top: var(--abstand); }
 .schalter { display: flex; margin-top: var(--abstand); }
 .schalter .schild { flex: 1 1 0; min-width: 0; }
-.schalter .schild + .schild { margin-left: calc(var(--abstand) * .35 - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen; Trennstreifen 0,35 × Knopfabstand breit (waagerecht; ½ minus 30 %) */
+.schalter .schild + .schild { margin-left: calc(var(--trenner) - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen; Trennstreifen 0,35 × Knopfabstand breit (waagerecht; ½ minus 30 %) */
 @media (max-width: 520px) {
   .segment { font-size: 15px; padding: 4px; }
 }
@@ -296,7 +317,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   /* ---------- Rechnung (reine Funktionen, lesen nur das Schema) ---------- */
 
-  const neuerZustand = (sc = SCHEMA) => ({ tab: sc.charakter.tabs[0].id, auswahl: {}, anzahl: 1, bild: {} });
+  /* koerper: Body-Option je Charakter, zuletzt hinzugefügter/geänderter am Ende */
+  const neuerZustand = (sc = SCHEMA) => ({ tab: sc.charakter.tabs[0].id, auswahl: {}, anzahl: 1, koerper: [], bild: {} });
 
   function optionenVon(id, z, sc = SCHEMA) {
     const c = sc.charakter, opt = c.stufen[id].optionen;
@@ -326,6 +348,20 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     }
   }
 
+  const koerperStufe = (z, sc = SCHEMA) => kette(z, sc).find(k => sc.charakter.stufen[k].darstellung === "wegweiser");
+
+  /* Körperformat je Charakter (Länge = Anzahl). Fehlt die Liste (z. B. Tests), gilt die Body-Auswahl für alle;
+     ohne Body-Auswahl leer. */
+  function koerperListe(z, sc = SCHEMA) {
+    const id = koerperStufe(z, sc), o = id && gewaehlt(id, z, sc);
+    if (!o) return [];
+    const ids = sc.charakter.stufen[id].optionen.map(x => x.id);
+    const liste = (z.koerper || []).filter(k => ids.includes(k)).slice(0, z.anzahl);
+    if (!liste.length) liste.push(o.id);
+    while (liste.length < z.anzahl) liste.push(liste[liste.length - 1]);
+    return liste;
+  }
+
   function berechne(z, sc = SCHEMA) {
     const posten = kette(z, sc).map(id => {
       const o = gewaehlt(id, z, sc);
@@ -334,6 +370,16 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const charakter = posten.reduce((s, p) => s + p.punkte, 0);
     const vollstaendig = posten.every(p => p.option);
     const anzahl = z.anzahl;
+    /* Gruppen gleicher Charaktere: gleiche Reihen, Body je Charakter verschieden (Schema-Reihenfolge) */
+    const kid = koerperStufe(z, sc), liste = koerperListe(z, sc);
+    const basis = posten.filter(p => p.stufe !== kid).map(p => p.punkte);
+    const gruppen = liste.length
+      ? sc.charakter.stufen[kid].optionen.filter(o => liste.includes(o.id)).map(o => {
+          const teile = basis.concat(o.punkte);
+          return { body: o.id, option: o.label, anzahl: liste.filter(k => k === o.id).length, teile, punkte: teile.reduce((s, x) => s + x, 0) };
+        })
+      : [{ body: null, option: null, anzahl, teile: posten.map(p => p.punkte), punkte: charakter }];
+    const charaktere = gruppen.reduce((s, g) => s + g.punkte * g.anzahl, 0);
 
     const bild = sc.bild.summanden.map(s => {
       if (s.art === "auswahl") {
@@ -347,9 +393,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const f = sc.bild.faktor, fAn = !!z.bild[f.id];
     const faktor = fAn ? f.faktor : 1;
     /* Anzahl gilt nur für die Charakterpunkte; Bild-Boni zählen einmal pro Bild. */
-    const summe = charakter * anzahl + bild.reduce((s, b) => s + b.punkte, 0);
+    const summe = charaktere + bild.reduce((s, b) => s + b.punkte, 0);
     const gesamt = Math.round(summe * faktor);   // ganze Punkte, ,5 rundet auf
-    return { posten, charakter, summe, anzahl, vollstaendig, bild, faktor, gesamt };
+    return { posten, charakter, gruppen, charaktere, summe, anzahl, vollstaendig, bild, faktor, gesamt };
   }
 
   const zahl = n => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 }).format(n);
@@ -359,15 +405,17 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     return zahl(n);
   };
 
-  /* Formel wie "((20+5+15+25) * 2 + 15 + 5) * 0,75": Charakter × Anzahl, dann Bild-Boni, dann Faktor.
-     Nullen und Faktoren 1 entfallen. */
+  /* Formel wie "((20+5+15+25) * 2 + (20+5+15+15) + 15 + 5) * 3/4": je Körperformat eine Klammer × Anzahl,
+     dann Bild-Boni, dann Faktor. Nullen und Faktoren 1 entfallen. */
   function formel(r) {
-    const teile = r.posten.map(p => p.punkte).filter(Boolean);
+    const gruppe = g => {
+      const teile = g.teile.filter(Boolean);
+      return `(${teile.length ? teile.join("+") : 0})` + (g.anzahl !== 1 ? ` * ${g.anzahl}` : "");
+    };
     const plus = r.bild.map(b => b.punkte).filter(Boolean);
-    let s = `(${teile.length ? teile.join("+") : 0})`;
-    if (r.anzahl !== 1) s += ` * ${r.anzahl}`;
+    let s = r.gruppen.map(gruppe).join(" + ");
     if (plus.length) s += " + " + plus.join(" + ");
-    if (r.faktor !== 1) s = (plus.length ? `(${s})` : s) + ` * ${bruch(r.faktor)}`;
+    if (r.faktor !== 1) s = (plus.length || r.gruppen.length > 1 ? `(${s})` : s) + ` * ${bruch(r.faktor)}`;
     return s;
   }
 
@@ -394,16 +442,18 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = o && o.id === opt.id;
         return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
       }).join("");
-      const punkte = o ? punkteText(o.punkte) : "–";   /* Pflichtangabe: ohne Auswahl Strich */
-      return `<div class="reihe"><div class="leiste"><span class="punkte">${esc(punkte)}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
+      /* Pflichtangabe: ohne Auswahl roter Pfeil statt Punkte */
+      return `<div class="reihe"><div class="leiste"><span class="punkte${o ? "" : " fehlt"}">${o ? esc(punkteText(o.punkte)) : ""}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
     });
     $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join("")}</div>`;
   }
 
-  /* Body-Figuren aus GRAFIKEN: Mensch zeigt den gewählten Bereich orange, Chibi wird orange, wenn gewählt. */
-  function figuren(o) {
-    const mensch = o && o.figur === "mensch" ? GRAFIKEN.mensch[o.id] || GRAFIKEN.mensch.aus : GRAFIKEN.mensch.aus;
-    const chibi = o && o.figur === "chibi" ? GRAFIKEN.chibi.an : GRAFIKEN.chibi.aus;
+  /* Body-Figuren aus GRAFIKEN: Mensch zeigt den größten gewählten Bereich orange (Fullbody schließt alles darüber ein),
+     Chibi wird orange, wenn gewählt. */
+  function figuren(gew) {
+    const m = gew.filter(o => o.figur === "mensch").pop();
+    const mensch = m ? GRAFIKEN.mensch[m.id] || GRAFIKEN.mensch.aus : GRAFIKEN.mensch.aus;
+    const chibi = gew.some(o => o.figur === "chibi") ? GRAFIKEN.chibi.an : GRAFIKEN.chibi.aus;
     return {
       chibi: `<img class="figur-chibi" src="${chibi}" alt="">`,
       mensch: `<img class="figur-mensch" src="${mensch}" alt="">`
@@ -413,28 +463,36 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   function renderBody() {
     const id = kette(z).find(k => C.stufen[k].darstellung === "wegweiser");
     if (!id) { $("#karte-body").innerHTML = ""; return; }
-    const stufe = C.stufen[id], o = gewaehlt(id, z), fig = figuren(o);
-    const schild = (opt, extra = "") => {
-      const an = o && o.id === opt.id;
-      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(punkteText(opt.punkte))}</span><span class="schild-text">${esc(opt.label)}</span></label>`;
+    /* Mehrere Charaktere: jeder gewählte Knopf leuchtet; je weiterem Charakter mit diesem Format ein Zusatzfeld links */
+    const stufe = C.stufen[id], liste = koerperListe(z), letzte = liste[liste.length - 1];
+    const anz = k => liste.filter(x => x === k).length;
+    const fig = figuren(stufe.optionen.filter(x => anz(x.id)));
+    const schild = opt => {
+      const n = anz(opt.id), an = n > 0;
+      const extras = Array.from({ length: Math.max(0, n - 1) }, (_, j) => `<span class="extra" style="--j:${j + 1}" aria-hidden="true"></span>`).join("");
+      return `<label class="schild spitz-rechts${opt.figur === "chibi" ? " schild-chibi" : ""}${an ? " an" : ""}${opt.id === letzte ? " letzte" : ""}"><input type="checkbox" id="opt-${id}-${opt.id}" data-koerper="${id}" value="${opt.id}"${an ? " checked" : ""}>${extras}<span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(punkteText(opt.punkte))}</span><span class="schild-text">${esc(opt.label)}${n > 1 ? `<span class="sr"> ×${n}</span>` : ""}</span></label>`;
     };
-    const chibis = stufe.optionen.filter(x => x.figur === "chibi");
-    const menschen = stufe.optionen.filter(x => x.figur !== "chibi");
+    /* Chibi-Knopf unter den anderen; Chibi-Figur steht vor dem Menschen */
+    const reihenfolge = stufe.optionen.filter(x => x.figur !== "chibi").concat(stufe.optionen.filter(x => x.figur === "chibi"));
+    const n = Math.max(0, ...stufe.optionen.map(x => anz(x.id) - 1));
     $("#karte-body").innerHTML = `
       <h2>${esc(stufe.label)}</h2>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
-        <div class="chibi-spalte">${fig.chibi}${chibis.map(k => schild(k, " schild-chibi spitz-rechts")).join("")}</div>
-        <div class="pfosten-spalte">${menschen.map(p => schild(p, " spitz-rechts")).join("")}</div>
-        <div class="mensch-spalte">${fig.mensch}</div>
+        <div class="pfosten-spalte" style="--n:${n}">${reihenfolge.map(schild).join("")}</div>
+        <div class="mensch-spalte">${fig.mensch}${fig.chibi}</div>
       </fieldset>`;
   }
 
-  /* Charakteranzahl: immer oben in der Bild-Karte. */
+  /* Charakteranzahl: immer oben in der Bild-Karte; erst bei gültiger Eingabe änderbar.
+     Je weiterem Charakter ein Zusatzfeld, abwechselnd links und rechts. */
   function stepper() {
-    return `<div class="stepper${berechne(z).vollstaendig ? " gueltig" : ""}">
-          <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger">−</button>
+    const ok = berechne(z).vollstaendig, extra = z.anzahl - 1, L = Math.ceil(extra / 2), R = Math.floor(extra / 2);
+    const felder = (k, seite) => Array.from({ length: k }, (_, j) => `<span class="extra${seite}" style="--j:${j + 1}" aria-hidden="true"></span>`).join("");
+    const aus = ok ? "" : " disabled";
+    return `<div class="stepper${ok ? " gueltig" : ""}" style="--L:${L};--R:${R}">${felder(L, "")}${felder(R, " rechts")}
+          <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger"${aus}>−</button>
           <output aria-live="polite">${z.anzahl} ${z.anzahl === 1 ? "Charakter" : "Charaktere"}</output>
-          <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr">+</button>
+          <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr"${aus}>+</button>
         </div>`;
   }
 
@@ -542,7 +600,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
        den Karten (senkrecht), dann zum Schild; endet in der Schildmitte, läuft hinter anderen Schildern.
        Nur wenn die Body-Karte unter der Charakter-Karte liegt. */
     const letzte = gewaehlte[gewaehlte.length - 1];
-    const schild = document.querySelector("#karte-body .schild.an");
+    const schild = document.querySelector("#karte-body .schild.letzte");   /* zuletzt hinzugefügtes/geändertes Format */
     const kc = $("#karte-charakter").getBoundingClientRect(), kb = $("#karte-body").getBoundingClientRect();
     if (letzte && schild && kb.top >= kc.bottom - 1) {
       const a = rel(letzte), b = rel(schild);
@@ -666,7 +724,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   document.addEventListener("change", e => {
     const t = e.target;
-    if (t.dataset.stufe) {
+    if (t.dataset.koerper) {
+      /* Anderes Format: der zuletzt hinzugefügte/geänderte Charakter wechselt dorthin */
+      const liste = koerperListe(z);
+      liste.pop();
+      while (liste.length < z.anzahl) liste.push(t.value);
+      z.koerper = liste;
+      z.auswahl[t.dataset.koerper] = t.value;
+    } else if (t.dataset.stufe) {
       z.auswahl[t.dataset.stufe] = t.value;
     } else if (t.dataset.bild) {
       const s = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor).find(x => x.id === t.dataset.bild);
@@ -681,8 +746,17 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const t = e.target.closest("button");
     if (!t) return;
     if (t.dataset.tab) { z.tab = t.dataset.tab; render(); }
-    else if (t.id === "weniger") { z.anzahl = Math.max(SCHEMA.anzahl.min, z.anzahl - 1); render(); }
-    else if (t.id === "mehr") { z.anzahl = Math.min(SCHEMA.anzahl.max, z.anzahl + 1); render(); }
+    else if (t.id === "weniger" || t.id === "mehr") {
+      /* Mehr: neuer Charakter mit dem zuletzt gewählten Format; weniger: zuletzt hinzugefügter/geänderter fällt weg */
+      const liste = koerperListe(z);
+      z.anzahl = t.id === "mehr" ? Math.min(SCHEMA.anzahl.max, z.anzahl + 1) : Math.max(SCHEMA.anzahl.min, z.anzahl - 1);
+      while (liste.length > z.anzahl) liste.pop();
+      while (liste.length && liste.length < z.anzahl) liste.push(liste[liste.length - 1]);
+      z.koerper = liste;
+      const kid = koerperStufe(z);
+      if (kid && liste.length) z.auswahl[kid] = liste[liste.length - 1];
+      render();
+    }
   });
 
   /* Pfeiltasten zwischen Tabs */
@@ -719,7 +793,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   new ResizeObserver(() => requestAnimationFrame(() => zeichnePfad(false))).observe($("#app"));
 
-  window.Rechner = { berechne, kopierText, kette, neuerZustand, SCHEMA };
+  window.Rechner = { berechne, kopierText, kette, koerperListe, neuerZustand, SCHEMA };
   /* In Discord (Activity): SDK laden und Discord melden, dass die App bereit ist. */
   if (DISCORD.clientId && new URLSearchParams(location.search).has("frame_id")) {
     import(`/.proxy/${DISCORD.sdk}`).catch(() => import(`/${DISCORD.sdk}`))
