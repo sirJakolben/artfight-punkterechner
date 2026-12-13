@@ -110,11 +110,11 @@ const GRAFIKEN = {
   --schrift-hell: #ece6da;
   --leer: #262321;
   /* Einheitlicher Knopf-Stil: hellgraues Punktefeld links (Pfeilspitze), blaugrauer Teil mit Kerbe */
-  /* Maße wie beim Charakterzähler: 58px hoch, Spitze 24px; Kerbe des blauen Teils 22px; kein Rand um den blauen Teil */
-  --hoehe: 58px;
+  /* Maße wie beim Charakterzähler: 49px hoch (15 % dünner als zuvor 58px), Spitze/Kerbe mitskaliert = gleicher Winkel; kein Rand um den blauen Teil */
+  --hoehe: 49px;
   --rahmen: 0px;           /* hellgrauer Rand um den blauen Teil (0 = kein Rand) */
-  --spitze: 24px;          /* Pfeilspitze außen */
-  --kerbe: 22px;           /* Spitzen des blauen Teils */
+  --spitze: 20px;          /* Pfeilspitze außen */
+  --kerbe: 19px;           /* Spitzen des blauen Teils */
   --grau: 54px;            /* einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
@@ -426,11 +426,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       }).join("");
       return `<div class="leiste bild-leiste"><span class="punkte">${esc(gew ? punkteText(gew.punkte) : "")}</span><div class="segmente" role="group" aria-label="${esc(s.label)}">${optionen}</div></div>`;
     });
-    /* Schalter (Thema, Story, Friendly Fire): Knöpfe mit Punktefeld links und Spitze rechts. */
-    const schalter = alle.filter(s => s.art === "schalter").map(s => {
+    /* Schalter (Thema, Story, Friendly Fire): Knöpfe mit Punktefeld links; rechts Kerbe für den nächsten Knopf, der letzte endet spitz wie die Style-Leisten. */
+    const schalter = alle.filter(s => s.art === "schalter").map((s, i, liste) => {
       const an = !!z.bild[s.id];
       const wert = s.faktor ? `×${zahl(s.faktor)}` : punkteText(s.punkte);
-      return `<label class="schild kerbe-rechts${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
+      return `<label class="schild ${i === liste.length - 1 ? "spitz-rechts" : "kerbe-rechts"}${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
     });
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
