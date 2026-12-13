@@ -110,7 +110,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Keine Punkte-Reihe mehr (E13).
 
 ### U5 Ergebnisleiste
-- Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
+- Breite hellgraue Leiste am Ende, Ecken wie die Karten (Radius 28px): Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
 - Klebt am unteren Rand (sticky), damit Gesamt immer sichtbar.
 
 ### U6 Layout nach Bildschirm
