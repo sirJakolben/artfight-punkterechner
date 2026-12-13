@@ -226,7 +226,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .schild .extra { --sp: var(--spitze); --d: var(--schritt); --tw: min(var(--trenner), var(--schritt) / 2); left: calc(-1 * var(--j) * var(--schritt)); }
 .mensch-spalte { position: relative; flex: none; margin: 0 var(--cr) 0 0; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: var(--fw); height: var(--fh); }
-.figur-chibi { position: absolute; z-index: 1; display: block; width: var(--cw); height: auto; left: calc(.735 * var(--fw) - var(--cw) / 2); bottom: calc(.102 * var(--fh) - var(--abstand)); }   /* Mitte am rechten Fuß, Füße einen Knopfabstand unter Knöchelhöhe */
+.figur-chibi { position: absolute; z-index: 1; display: block; width: var(--cw); height: auto; left: calc(.735 * var(--fw) - var(--cw) / 2); bottom: calc(.102 * var(--fh) - var(--abstand) + 3px); }   /* Mitte am rechten Fuß, Füße einen Knopfabstand (− 3px) unter Knöchelhöhe */
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { --zs: calc(var(--spitze) + 4px); position: relative; container-type: inline-size; display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
