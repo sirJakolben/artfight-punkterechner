@@ -71,7 +71,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U1 Optik
-- Schrift überall Times New Roman (E2).
+- Schrift: Überschriften (Titel, Kartenüberschriften, Tabs) Times New Roman; Beschriftungen (Knöpfe, Punkte, Zähler, Ergebnisleiste) seriflose Systemschrift (E2). Body-Karte < 320px breit: Körperknöpfe 12px.
 - Hintergrund dunkles Warmgrau; Karten etwas heller, große Rundung.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
@@ -164,7 +164,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | ID | Entscheidung | ersetzt |
 |---|---|---|
 | E1 | Alle Begriffe wie Vorlage 2025, nicht wie Handy-Zeichnung | Q12 |
-| E2 | Keine Handschrift; überall Times New Roman | Q11 |
+| E2 | Keine Handschrift; Überschriften Times New Roman, Beschriftungen seriflos (Nutzer 13.12.2026) | Q11 |
 | E3 | Keine Winter-Deko; Akzent Orange wie Zeichnung | Q10 |
 | E4 | Mehrere Charaktere werden gleich behandelt: der detaillierteste zählt × Anzahl | Q4 |
 | E5 | Pro-Bild-Optionen sind Checkboxen | — |

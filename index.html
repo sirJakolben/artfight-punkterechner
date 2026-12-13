@@ -119,8 +119,11 @@ const GRAFIKEN = {
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
-  font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+  --serif: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--sans);   /* Beschriftungen seriflos */
 }
+h1, h2, .tab { font-family: var(--serif); }   /* Überschriften (auch Tabs) bleiben Serif */
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--hg); color: var(--schrift-hell); }
 /* Kein versehentliches Markieren von Text beim Tippen/Klicken; kein Lange-Drücken-Menü am Handy */
@@ -241,6 +244,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .body-grid { container-type: inline-size; }
 @container (max-width: 380px) {
   .pfosten-spalte .schild-text { font-size: 13px; padding: 0 3px 0 0; white-space: normal; }
+}
+@container (max-width: 320px) {
+  .pfosten-spalte .schild-text { font-size: 12px; }   /* sehr schmal (z. B. 800px-Layout): „Fullbody“ passt */
 }
 
 /* Ergebnis */
