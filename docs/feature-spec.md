@@ -52,7 +52,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
 | F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl (mit +; ohne Auswahl „–“, weil Pflichtangabe; nie leer), je Body-Schild und Schalter sein Wert, Background gewählter Wert (ohne Auswahl +0); Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
-| F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvollständig“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
+| F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvalide Eingabe“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | ~~Button „Zurücksetzen“~~ entfernt (E15) | entschieden |
 | F10 | Optionale Namensfelder (Künstler:in, Angegriffene:r, Charakter) im Kopiertext | Q6 |
@@ -65,7 +65,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 - Danach `+ Bild-Boni` (Background, Thema, Story), ohne Nullen.
 - `* 0,75` nur bei Friendly Fire; äußere Klammer nur, wenn Bild-Boni vorhanden.
 - Ursprüngliches Nutzerformat `(… ) * 2 * 0,75` mit allem in einer Klammer gilt nicht mehr (E12).
-- Unvollständig → Zusatz „ (unvollständig)“.
+- Unvollständig → Zusatz „ (unvalide Eingabe)“.
 
 ## Oberfläche
 Layout, Formen, Farben nach `docs/referenz-handy.webp`.
@@ -110,7 +110,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Keine Punkte-Reihe mehr (E13).
 
 ### U5 Ergebnisleiste
-- Breite hellgraue Leiste am Ende, Ecken wie die Karten (Radius 28px): Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
+- Breite hellgraue Leiste am Ende, geformt wie eine Karte: Ecken 28px, 16px Abstand zur Karte darüber, am Handy bis an den Bildschirmrand, sonst gleicher Seitenabstand wie die Karten: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
 - Klebt am unteren Rand (sticky), damit Gesamt immer sichtbar.
 
 ### U6 Layout nach Bildschirm

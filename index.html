@@ -244,7 +244,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 }
 
 /* Ergebnis */
-.ergebnis { position: sticky; bottom: 0; z-index: 3; margin: 16px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--hg); }
+.ergebnis { position: sticky; bottom: 0; z-index: 3; margin: 6px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--hg); }   /* 6 + 10 = 16px Abstand wie zwischen den Karten */
+@media (max-width: 699px) {
+  .ergebnis { padding-left: 0; padding-right: 0; }   /* Handy: wie die Karten bis an den Rand */
+}
 .ergebnis-innen { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px 8px 26px; border-radius: 28px; background: var(--badge); color: var(--schrift-dunkel); cursor: pointer; }
 .ergebnis-innen:hover { background: #cfcfcf; }
 .gesamt { font-size: 28px; }
@@ -361,7 +364,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   function kopierText(z, sc = SCHEMA) {
     const r = berechne(z, sc);
-    return `${formel(r)} = ${r.gesamt}${r.vollstaendig ? "" : " (unvollständig)"}`;
+    return `${formel(r)} = ${r.gesamt}${r.vollstaendig ? "" : " (unvalide Eingabe)"}`;
   }
 
   /* ---------- Oberfläche ---------- */
@@ -455,7 +458,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     $("#gesamt").innerHTML = `<strong>${r.gesamt}</strong> Punkte`;
     const f = $("#formel");
     f.classList.remove("ok");
-    f.textContent = formel(r) + (r.vollstaendig ? "" : " · unvollständig");
+    f.textContent = formel(r) + (r.vollstaendig ? "" : " · unvalide Eingabe");
   }
 
   /* Pfad-Linie: jede Verbindung ist ein eigenes <path>, Schlüssel = "Option>Option".
