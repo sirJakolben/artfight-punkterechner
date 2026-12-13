@@ -12,6 +12,7 @@ Web-App: Punkte für Artfight-Angriffe berechnen. `index.html` + `grafiken/`, nu
 | `docs/referenz-bild-karte.webp` | Nutzerskizze Bild-Karte = Optik-Vorgabe | Bild-Karte ändern |
 | `docs/referenz-handy.webp` | Nutzerzeichnung Handy-Layout = Optik-Vorgabe | UI bauen oder Optik prüfen |
 | `docs/punkteschema-vorlage-2025.webp` | Schaubild 2025 = Schema-Werte | Schemawerte prüfen |
+| `backup-vor-knopfstil.html` | Sicherung alter Stand (Punktboxen), nicht weiterentwickeln | nur auf Nachfrage |
 | `README.md` | Projekt-Doku für Menschen | Stand/nächste Schritte nachtragen |
 
 ## Regeln

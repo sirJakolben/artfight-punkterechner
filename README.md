@@ -22,6 +22,7 @@ Artfight 2026/27 läuft in den Winterferien (Dez. 2026 / Jan. 2027), Teams: **Wi
 - Layout-Referenz Handy (eigene Zeichnung): [docs/referenz-handy.webp](docs/referenz-handy.webp)
 
 ## Aufbau
+- `backup-vor-knopfstil.html` – Sicherung des Stands vor dem einheitlichen Knopf-Stil (13.12.2026), live aufrufbar; exakter Stand auch als Git-Tag `backup-vor-knopfstil` / Branch `backup/vor-knopfstil`
 - `index.html` – die App ohne Build; oben `SCHEMA`, `DISCORD` und `GRAFIKEN` zum Anpassen
 - `grafiken/` – Body-Figuren (Mensch je Body-Auswahl, Chibi an/aus) als WebP
 - `docs/` – Spec und Vorlage
