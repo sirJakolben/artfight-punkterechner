@@ -239,6 +239,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   .schalter .schild-text { font-size: 13px; line-height: 1; padding-left: 2px; }
   .schalter .kerbe-rechts .schild-text { padding-right: var(--spitze); }
   .schalter .spitz-rechts .schild-text { padding-right: 3px; }
+  .wortumbruch { display: block; }   /* schmal: jedes Wort eigene Zeile („mit / Story“) */
 }
 /* Schmale Body-Karte (Handy und Querformat knapp über 1100px): Schrift der Körperknöpfe kleiner */
 .body-grid { container-type: inline-size; }
@@ -453,7 +454,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const schalter = alle.filter(s => s.art === "schalter").map((s, i, liste) => {
       const an = !!z.bild[s.id];
       const wert = s.faktor ? `×${bruch(s.faktor)}` : punkteText(s.punkte);
-      return `<label class="schild ${i === liste.length - 1 ? "spitz-rechts" : "kerbe-rechts"}${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
+      return `<label class="schild ${i === liste.length - 1 ? "spitz-rechts" : "kerbe-rechts"}${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${s.anLabel.split(" ").map(esc).join('<span class="wortumbruch"> </span>')}</span></label>`;
     });
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
