@@ -24,7 +24,7 @@ Style-Optionen sind in 3 Tabs gruppiert:
 | Reihe | Optionen (Punkte) |
 |---|---|
 | Shading | No Shading 0 · Flat Shading +5 · Detailed Shading +10 |
-| Color | Black & White 0 · Greyscale mit/ohne Akzentfarbe +5 · Color +15 |
+| Color | Black & White 0 · Greyscale mit/ohne Akzentfarbe +5 · Color +15 (UI-Labels: „Monochrome“, „Greyscale“, E14) |
 | Texture | No Texture 0 · Textured +15 |
 | Body | Head +5 · Half Body +15 · 3/4 Body +20 · Fullbody +25 · Chibi +15 |
 
@@ -76,7 +76,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: hellgraues Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Winkel wie Charakterzähler: Spitze 22px, Kerbe 24px bei 52px Höhe (CSS `--spitze`, `--kerbe`, `--punkte-breite` 60px; Friendly Fire 72px für „×0,75“).
+- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: hellgraues Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Maße wie Charakterzähler: außen 58px hoch mit Spitze 24px, blauer Teil 48px mit 5px hellgrauem Rand rundum, Spitzen 22px (CSS `--hoehe`, `--rahmen`, `--spitze`, `--kerbe`, `--punkte-breite` 62px). „×0,75“ in 13px.
 - Punktefeld zeigt: Charakter-Reihen den Wert der Auswahl (Style ohne „+“), Body-Schilder und Schalter ihren Wert, Background den gewählten Wert; nichts gewählt = leer.
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
 - Keine Winter-Deko (E3).
@@ -106,7 +106,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Zähler (Charakteranzahl) oben unter „Bild“, in allen Formaten. Hellgrauer Rahmen läuft auch oben/unten um die blaugraue Mitte (5px).
 - Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform samt Rahmen wird orange; sonst hellgrau.
 - Darunter Background als Pfeil-Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
-- Darunter Schalter im Knopf-Stil (Spitze rechts): Im Thema (+5) · mit Story (+5) · Friendly Fire (×0,75); je Zeile so viele wie passen (min. 150px breit), Handy 2 + 1.
+- Darunter Schalter wie Skizze `docs/referenz-knoepfe.webp`: alle drei in einer Reihe, gleich breit, greifen ineinander (rechts Kerbe, in die die Spitze des nächsten greift): Im Thema (+5) · mit Story (+5) · Friendly Fire (×0,75). Text endet vor der Kerbe, bricht sonst um.
 - Keine Punkte-Reihe mehr (E13).
 
 ### U5 Ergebnisleiste
@@ -174,6 +174,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | E9 | Repo öffentlich, GitHub Pages aktiv; Einbindung in Discord als Activity | Q9 |
 | E12 | Anzahl nur × Charakterpunkte; Bild-Boni (Background, Thema, Story) einmal pro Bild (Nutzer 13.12.2026) | E7 (teilw.) |
 | E13 | Einheitlicher Knopf-Stil (Pfeilfeld mit Punkten links), alle Punktboxen und die Punkte-Reihe der Bild-Karte entfernt (Nutzer 13.12.2026) | — |
+| E14 | UI-Labels Color: „Monochrome“ statt „Black & White“, „Greyscale“ statt „Greyscale mit/ohne Akzentfarbe“ (Ausnahme von E1; Nutzer 13.12.2026). „Monochrome“ mit weicher Trennstelle (Mono-chrome) | E1 (teilw.) |
 | E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
 | E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 
