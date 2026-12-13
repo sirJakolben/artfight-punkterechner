@@ -147,7 +147,7 @@ h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 9vw, 52px); color: var(
   .karte-charakter { display: flex; flex-direction: column; }
   .reihen { flex: 1; }
 }
-.karte { background: var(--karte); border-radius: 28px; padding: 16px; }
+.karte { background: var(--karte); border-radius: 28px; padding: 16px 16px calc(16px + var(--abstand) / 2); }   /* unten ½ Knopfabstand mehr Platz */
 h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--akzent); }
 
 /* Charakter */
@@ -157,7 +157,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab { position: relative; flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 8px 6px 10px; background: none; color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
 .tab[aria-selected="true"] { padding-top: 20px; background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
-.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: calc(18px + var(--abstand) / 2) 16px 20px; }   /* Inhalt ½ Knopfabstand tiefer (wie Bild-Karte) */
+.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: calc(18px + var(--abstand) / 2) 16px calc(20px + var(--abstand) / 2); }   /* Inhalt ½ Knopfabstand tiefer (wie Bild-Karte) */
 .reihe + .reihe { margin-top: var(--abstand); }
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
@@ -526,7 +526,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const kc = $("#karte-charakter").getBoundingClientRect(), kb = $("#karte-body").getBoundingClientRect();
     if (letzte && schild && kb.top >= kc.bottom - 1) {
       const a = rel(letzte), b = rel(schild);
-      const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top };
+      /* Kringel etwas unterhalb der Lücke, damit er nicht in die Charakter-Karte ragt */
+      const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kc.bottom + kb.top) / 2 - r0.top + 26 };
       /* Kringel an der Verbindungsstelle: kubische Kurve mit gekreuztem Kontrollpolygon = Schleife.
          Form je Verbindung verschieden (Seite, Größe, Lage), aber fest pro Auswahl. */
       const key = `${id(letzte)}>${id(schild)}`, r = zufall(key);
@@ -545,9 +546,12 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const quer = kbild.left >= kb.right - 1;
     /* Querformat: Wege nur innerhalb der Kartenhöhe, eckig mit runden Ecken. Senkrecht nur in den
        Lücken zwischen den Karten. Hinein in die Body-Karte von unten (Höhe unter dem letzten Schild),
-       hinaus nach oben (Höhe über dem ersten Schild, frei von Figuren). */
+       hinaus nach oben auf Höhe der Überschrift (über Head und Figur); liegt die Überschrift im Weg
+       (Chibi bei schmaler Karte), vorher seitlich daran vorbei. */
     const spalte = document.querySelector(".pfosten-spalte");
-    const yOben = spalte ? rel(spalte).t + 13 : 0;
+    const ueber = $("#karte-body h2"), textRg = document.createRange();
+    textRg.selectNodeContents(ueber);
+    const yOben = rel(ueber).m, textRechts = textRg.getBoundingClientRect().right - r0.left + 14;
     const yUnten = spalte ? (rel(spalte).b + kb.bottom - r0.top) / 2 : 0;
     if (letzte && schild && quer) {
       const a = rel(letzte), b = rel(schild), gx = (kc.right + kb.left) / 2 - r0.left, ya = a.b + 16;
@@ -560,7 +564,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
        Querformat: oben aus der Body-Karte raus, durch die Lücke Body|Bild und von links in den Zähler. */
     /* Body → Charakteranzahl nur bei gültiger (vollständiger) Auswahl */
     const anzahl = berechne(z).vollstaendig ? document.querySelector(".stepper output") : null;
-    if (schild && anzahl && !quer) {
+    if (schild && anzahl && !quer && schild.classList.contains("schild-chibi")) {
+      /* Chibi → Zähler: gleiche S-Kurve wie zwischen den Style-Reihen */
+      const b = rel(schild), o = rel(anzahl);
+      liste.push({ key: `${id(schild)}>anzahl`, d: kurve(b, o, o.t, 0) });
+    } else if (schild && anzahl && !quer) {
       const b = rel(schild), o = rel(anzahl);
       const m = { x: (kb.left + kb.right) / 2 - r0.left, y: (kb.bottom + kbild.top) / 2 - r0.top };
       /* Wellen: zwei S-Kurven; Ausholrichtung, Ausschlag und Mittelpunkt je Verbindung verschieden.
@@ -577,8 +585,12 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const b = rel(schild), sr = document.querySelector("#karte-bild .stepper").getBoundingClientRect();
       const gx = (kb.right + kbild.left) / 2 - r0.left;
       const s = { x: sr.left - r0.left, y: (sr.top + sr.bottom) / 2 - r0.top };
+      const yAus = rel($("#karte-body .body-grid")).t + 12;
+      const weg = b.x < textRechts
+        ? [{ x: b.x, y: b.m }, { x: b.x, y: yAus }, { x: textRechts, y: yAus }, { x: textRechts, y: yOben }]
+        : [{ x: b.x, y: b.m }, { x: b.x, y: yOben }];
       liste.push({ key: `${id(schild)}>anzahl`, d: eckig([
-        { x: b.x, y: b.m }, { x: b.x, y: yOben }, { x: gx, y: yOben }, { x: gx, y: s.y }, { x: s.x, y: s.y }
+        ...weg, { x: gx, y: yOben }, { x: gx, y: s.y }, { x: s.x, y: s.y }
       ]) });
     }
     return liste;
