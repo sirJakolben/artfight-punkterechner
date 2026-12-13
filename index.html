@@ -115,7 +115,8 @@ const GRAFIKEN = {
   --rahmen: 0px;           /* hellgrauer Rand um den blauen Teil (0 = kein Rand) */
   --spitze: 24px;          /* Pfeilspitze außen */
   --kerbe: 22px;           /* Spitzen des blauen Teils */
-  --punkte-breite: 62px;   /* Breite des Punktefelds inkl. Spitze; Zahl sitzt links der Kerbe */
+  --grau: 54px;            /* einheitliche Breite des hellgrauen Felds (in der Mitte gemessen), auch beim Charakterzähler */
+  --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
 }
@@ -187,7 +188,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .schild-form { position: absolute; inset: 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, 100% 100%, var(--spitze) 100%); }
 .schild-blau { position: absolute; top: var(--rahmen); bottom: var(--rahmen); right: var(--rahmen); left: calc(var(--punkte-breite) - var(--kerbe)); background: var(--option); clip-path: polygon(var(--kerbe) 0, 100% 0, 100% 100%, var(--kerbe) 100%, 0 50%); }
 .schild-punkte { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; text-align: center; font-size: 15px; white-space: nowrap; }
-.schild-text { position: relative; z-index: 1; flex: 1; min-width: 0; padding: 0 14px 0 4px; text-align: right; white-space: nowrap; }
+.schild-text { position: relative; z-index: 1; flex: 1; min-width: 0; margin-left: calc(-1 * var(--kerbe)); padding: 0 10px 0 6px; text-align: right; white-space: nowrap; }   /* beginnt an der Kerbenspitze */
 .schild.an .schild-blau { background: var(--akzent); }
 .schild:hover:not(.an) .schild-blau { background: #9db3bc; }
 .schild:has(input:focus-visible) .schild-text { text-decoration: underline 2px; }
@@ -197,26 +198,25 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Variante mit Kerbe rechts (Bild-Schalter): greifen ineinander wie in der Skizze */
 .kerbe-rechts .schild-form { clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--spitze) 100%); }
 .kerbe-rechts .schild-blau { clip-path: polygon(var(--kerbe) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--kerbe) 100%, 0 50%); }
-.spitz-rechts .schild-text, .kerbe-rechts .schild-text { text-align: center; margin-left: calc(-.5 * var(--kerbe)); padding: 0 calc(.5 * var(--kerbe) + 6px) 0 0; white-space: normal; }
-.kerbe-rechts .schild-text { padding-right: calc(var(--kerbe) + 8px); hyphens: auto; }   /* Text endet vor der Kerbe, in die der nächste Knopf greift */
-.schild-punkte.lang { font-size: 13px; }
+.spitz-rechts .schild-text, .kerbe-rechts .schild-text { text-align: center; margin-left: calc(-1 * var(--kerbe)); padding: 0 calc(.4 * var(--spitze)) 0 6px; white-space: normal; hyphens: auto; }
+.kerbe-rechts .schild-text { padding-right: calc(var(--spitze) + 4px); }   /* endet vor der Kerbe, in die der nächste Knopf greift */
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
 .schild-chibi { width: 100%; }
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
-.stepper { display: flex; height: 52px; background: var(--badge); clip-path: polygon(0 50%, 24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%); }
-.stepper button { position: relative; z-index: 1; flex: none; width: 72px; border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
-.stepper .weniger { padding: 0 18px 0 6px; }
-.stepper .mehr { padding: 0 6px 0 18px; }
+.stepper { display: flex; height: var(--hoehe); background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
+.stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
+.stepper .weniger { padding: 0 var(--kerbe) 0 8px; }
+.stepper .mehr { padding: 0 8px 0 var(--kerbe); }
 .stepper button:hover, .stepper button:focus-visible { outline: none; color: #b8650c; }
 /* Rahmen: hellgraue Fläche läuft oben/unten um die blaugraue Mitte */
-.stepper { padding: 5px 0; height: 58px; }
+.stepper { padding: 5px 0; }
 /* Gültige Auswahl (alle Reihen + Body gewählt): Außenform orange */
 .stepper.gueltig { background: var(--akzent); }
 .stepper.gueltig button:hover, .stepper.gueltig button:focus-visible { color: #fff; }
-.stepper output { flex: 1; min-width: 0; margin: 0 -18px; padding: 0 24px; display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, 22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%); }
+.stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * var(--kerbe)); padding: 0 var(--kerbe); display: grid; place-items: center; background: var(--option); color: var(--schrift-dunkel); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
 .karte-bild .stepper { margin-top: 12px; }
 
 /* Bild */
@@ -224,10 +224,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .bild-leiste { margin-top: 14px; }
 .schalter { display: flex; margin-top: 12px; }
 .schalter .schild { flex: 1 1 0; min-width: 0; }
-.schalter .schild + .schild { margin-left: calc(5px - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen */
+.schalter .schild + .schild { margin-left: calc(3px - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen */
 @media (max-width: 520px) {
   .segment { font-size: 15px; padding: 4px; }
-  .schalter .schild { font-size: 14px; }
+  .schalter .schild-text { font-size: 13px; }
 }
 
 /* Ergebnis */
@@ -430,7 +430,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const schalter = alle.filter(s => s.art === "schalter").map(s => {
       const an = !!z.bild[s.id];
       const wert = s.faktor ? `×${zahl(s.faktor)}` : punkteText(s.punkte);
-      return `<label class="schild kerbe-rechts${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte${wert.length > 3 ? " lang" : ""}">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
+      return `<label class="schild kerbe-rechts${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
     });
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}

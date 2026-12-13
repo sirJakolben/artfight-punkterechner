@@ -76,7 +76,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: hellgraues Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Maße wie Charakterzähler: 58px hoch, Spitze 24px, Kerbe des blauen Teils 22px; blauer Teil ohne hellgrauen Rand (Nutzer: Rand wieder weg; CSS `--rahmen` 0). CSS `--hoehe`, `--spitze`, `--kerbe`, `--punkte-breite` 62px. „×0,75“ in 13px.
+- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: hellgraues Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Maße wie Charakterzähler: 58px hoch, Spitze 24px, Kerbe des blauen Teils 22px; blauer Teil ohne hellgrauen Rand (Nutzer: Rand wieder weg; CSS `--rahmen` 0). Einheitlich für alle Knöpfe und den Charakterzähler: Höhe 58px (`--hoehe`), hellgraues Feld in der Mitte 54px breit (`--grau`; `--punkte-breite` = grau + kerbe = 76px), Spitze 24px (`--spitze`), Kerbe 22px (`--kerbe`).
 - Punktefeld zeigt: Charakter-Reihen den Wert der Auswahl (Style ohne „+“), Body-Schilder und Schalter ihren Wert, Background den gewählten Wert; nichts gewählt = leer.
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
 - Keine Winter-Deko (E3).
