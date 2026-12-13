@@ -727,9 +727,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.koerper) {
-      /* Anderes Format: der zuletzt hinzugefügte/geänderte Charakter wechselt dorthin */
+      /* Klick auf ein Format: der zuletzt hinzugefügte/geänderte Charakter mit anderem Format wechselt dorthin
+         (mehrmals klicken holt weitere Charaktere); haben alle schon dieses Format, ändert sich nichts */
       const liste = koerperListe(z);
-      liste.pop();
+      const i = liste.map(k => k !== t.value).lastIndexOf(true);
+      liste.splice(i >= 0 ? i : liste.length - 1, 1);
       while (liste.length < z.anzahl) liste.push(t.value);
       z.koerper = liste;
       z.auswahl[t.dataset.koerper] = t.value;
