@@ -179,8 +179,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Body */
 .body-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, .85fr); gap: 8px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
-.figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; }
-.pfosten-spalte { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: 26px 0 8px; }   /* unten bündig: Fullbody auf Höhe von Chibi */
+.figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; align-self: flex-start; margin-left: calc(55% - min(55px, 50%)); }   /* mittig über dem Chibi-Knopf (110 % breit, links bündig) */
+.pfosten-spalte { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px; }   /* unten bündig: Fullbody auf Höhe von Chibi; oben halber Knopfabstand weniger = alles rückt hoch */
 /* Schild (Body, Chibi, Bild-Schalter) im Knopf-Stil: graue Form + blauer Teil als eigene Ebenen,
    Punkte und Schrift darüber (immer über der Linie) */
 .schild { position: relative; z-index: 1; height: var(--hoehe); display: flex; align-items: center; color: var(--schrift-dunkel); font-size: 15px; line-height: 1.05; cursor: pointer; }
@@ -203,8 +203,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
 .schild-chibi { width: 110%; align-self: flex-start; }   /* 10 % breiter als die Spalte; linke Kante bündig mit den Knöpfen der anderen Karten, ragt rechts über */
 .pfosten-spalte .schild { width: 80%; align-self: flex-end; }   /* Körperknöpfe 20 % schmaler, an der Figur ausgerichtet */
-.mensch-spalte { display: flex; justify-content: center; align-items: center; }
-.figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
+.mensch-spalte { position: relative; }
+.figur-mensch { position: absolute; z-index: 1; left: 0; bottom: calc(6px - var(--abstand) / 4); display: block; width: 100%; height: 290px; object-fit: contain; }   /* bestimmt die Kartenhöhe nicht; rückt nur 1/4 Knopfabstand hoch, Knöpfe 1/2 */
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { --zs: calc(var(--spitze) + 4px); display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
