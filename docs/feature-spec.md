@@ -51,7 +51,7 @@ Ergebnis Charakter: min 10, max 75 (alle drei Max-Pfade ergeben 75 → Plausibil
 | F3 | Charakter-Anzahl per Stepper „− N Charaktere +“ (min 1, max 20); Charakterpunkte × N (Bild-Boni nicht); Nutzer gibt detailliertesten Charakter ein (kein Erklärtext in UI) | entschieden (E4, E12) |
 | F4 | Bild-Karte: Background als Leiste Simple / Detailed (schließen sich aus, erneut tippen = abwählen = NO Background); Knöpfe Im Thema, mit Story, Friendly Fire | entschieden (E5, E11) |
 | F5 | Live-Berechnung bei jeder Änderung, ohne Button | entschieden |
-| F6 | Aufschlüsselung über Punkte-Badges: je Reihe Punkte der Auswahl, Body-Punkte, „× N“, Background „+X“, Thema „+X“, Attack „× 1 / × 0,75“; Formel in Ergebnisleiste | entschieden |
+| F6 | Aufschlüsselung über Punktefelder in den Knöpfen (U1): je Reihe Punkte der Auswahl, je Body-Schild und Schalter sein Wert, Background gewählter Wert; Formel in Ergebnisleiste. Keine separaten Punktboxen | entschieden (E13) |
 | F7 | Unvollständiger Charakter: Teilsumme, Badge leer, Hinweis „unvollständig“, Kopieren trotzdem möglich mit Markierung | Empfehlung |
 | F8 | Ergebnisleiste unten: Gesamtpunkte + Formel + Kopier-Symbol; kopiert eine Zeile (F8 Kopiertext) per `navigator.clipboard`, Fallback `execCommand('copy')`, dann `prompt`; Bestätigung „Kopiert!“ | entschieden (E8) |
 | F9 | Button „Zurücksetzen“ im Kopf | Empfehlung |
@@ -76,14 +76,15 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Titel „Artfight Rechner“ oben links, Orange.
 - Überschriften (Tabs, „Body“, „Bild“) in Orange, alle gleich groß.
 - Optionen: blaugrau mit schwarzer Schrift; gewählt = orange gefüllt.
-- Punkte-Badges: hellgrau, abgerundet, schwarze Zahl; überall gleich: quadratisch 48 × 48px, Schrift 24px (CSS `--feld`). „+“ und „×“ überall 29px (`--zeichen`).
+- **Einheitlicher Knopf-Stil (E13)**, Vorlage `docs/referenz-knoepfe.webp`: hellgraues Punktefeld links mit Pfeilspitze, blaugrauer Teil mit Kerbe (Spitze ins Graue), gewählt = orange. Winkel wie Charakterzähler: Spitze 22px, Kerbe 24px bei 52px Höhe (CSS `--spitze`, `--kerbe`, `--punkte-breite` 60px; Friendly Fire 72px für „×0,75“).
+- Punktefeld zeigt: Charakter-Reihen den Wert der Auswahl (Style ohne „+“), Body-Schilder und Schalter ihren Wert, Background den gewählten Wert; nichts gewählt = leer.
 - Farbwerte (aus Zeichnung abgelesen, ungefähr): Hintergrund `#2f2c2a`, Karte `#3a3734`, Akzent `#f9ad55`, Option `#8ca4ae`, Badge `#d9d9d9`.
 - Keine Winter-Deko (E3).
 
 ### U2 Karte „Charakter“ (Handy, von oben)
 - Tabs Drawing · Painting · 3D oben in der Karte: ein durchgehender Streifen in Inaktiv-Farbe, aktiver Tab ragt als einziger Hubbel heraus und verschmilzt mit Karte.
-- Pro Reihe: Badge (Punkte) links, rechts Segmentleiste mit 2–3 Optionen (ohne Außenrand, schwarze Trennstriche; nur äußere Ecken rund, Mitte verbunden; gilt auch für Background-Leiste).
-- Zwischen den Reihen „+“ links unter dem Badge.
+- Pro Reihe eine Pfeil-Leiste (U1): Punktefeld links, 2–3 Optionen mit schwarzen Trennstrichen, rechts Spitze; gilt auch für Background-Leiste.
+- Kein „+“ zwischen den Reihen (mit den Punktboxen entfernt).
 - **Pfad-Linie:** geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body) einen Kringel (Schleife), endet in Schildmitte. Nur bei gültiger Auswahl vom gewählten Body-Schild weiter in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
 - **Variation:** Kringel (Größe, Rundung, Lage) und Wellen (Ausholrichtung, Ausschlag, Mittelpunkt) je Verbindung verschieden; fester Pseudo-Zufall aus dem Verbindungsschlüssel → gleiche Auswahl = gleiche Form, kein Springen beim Größe-Ändern.
 - **Kringel-Drehrichtung:** nur von letzter Reihe abhängig, nicht vom Body: linke Option (Black & White / No Texture) → nach rechts, rechte Option (Color / Textured) → nach links, mittlere (Greyscale) → 50/50, einmal beim Auswählen gewürfelt.
@@ -93,10 +94,10 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - **Animation:** jede Verbindung einzeln (Schlüssel Option>Option). Unveränderte bleiben stehen; weggefallene blenden in 1,4 s aus; neue zeichnen sich nacheinander von oben nach unten (je 0,55 s). Größe ändern: ohne Animation. Aus bei `prefers-reduced-motion`.
 
 ### U3 Karte „Body“
-- Badge (Body-Punkte) in derselben Spalte wie die Badges der Charakter-Karte, rechts daneben Überschrift „Body“.
-- Mitte: Wegweiser-Schilder (Pfeil nach links) untereinander: Head, Half Body, 3/4 Body, Fullbody. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
+- Nur Überschrift „Body“, keine Punktbox.
+- Mitte: Schilder im Knopf-Stil (Spitze links, rechts gerade) untereinander: Head, Half Body, 3/4 Body, Fullbody, je mit Punktefeld. Kein Pfosten; die Pfad-Linie führt zum gewählten Schild.
 - Rechts: Menschen-Figur (Nutzergrafik): gewählter Bereich orange (Head, Half Body, 3/4 Body, Fullbody je eigenes Bild), sonst dunkel.
-- Links: Chibi-Figur (Nutzergrafik) über Schild „Chibi“ (Doppelpfeilform). Chibi gewählt → Chibi orange mit Gesicht, Mensch dunkel.
+- Links: Chibi-Figur (Nutzergrafik) über Schild „Chibi“ (Knopf-Stil, Spitze auch rechts). Chibi gewählt → Chibi orange mit Gesicht, Mensch dunkel.
 - (verschoben) Stepper „− N Charaktere +“ steht in der Bild-Karte (U4); Form wie Referenz: hellgraue Außenform mit Pfeilspitzen links/rechts, blaugraue Mitte als Sechseck, deren Spitzen ins Hellgraue ragen (innere Kante schräg).
 
 ### U4 Karte „Pro Bild“
@@ -104,9 +105,9 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Eine Überschrift „Bild“; keine Einzelüberschriften.
 - Zähler (Charakteranzahl) oben unter „Bild“, in allen Formaten. Hellgrauer Rahmen läuft auch oben/unten um die blaugraue Mitte (5px).
 - Gültige Auswahl (alle Charakter-Reihen + Body gewählt): hellgraue Außenform samt Rahmen wird orange; sonst hellgrau.
-- Darunter Background als waagerechte Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
-- Darunter drei einzelne Knöpfe nebeneinander, ohne Kästchen: Im Thema · mit Story · Friendly Fire; gewählt = orange.
-- Badges in Rechen-Reihenfolge „× [N]“ „+ [BG]“ „+ [Thema]“ „+ [Story]“ „× [Faktor]“, immer unten in der Karte (Querformat: Karten gleich hoch → Reihe am Kartenboden). Zeichen und Felder abwechselnd mit gleichem Abstand über die ganze Kartenbreite (vom ersten Zeichen bis zum letzten Feld; Zeichen genau mittig).
+- Darunter Background als Pfeil-Leiste wie in der Charakter-Karte (Simple Background | Detailed Background).
+- Darunter Schalter im Knopf-Stil (Spitze rechts): Im Thema (+5) · mit Story (+5) · Friendly Fire (×0,75); je Zeile so viele wie passen (min. 150px breit), Handy 2 + 1.
+- Keine Punkte-Reihe mehr (E13).
 
 ### U5 Ergebnisleiste
 - Breite hellgraue Leiste am Ende: Gesamtpunkte groß, Formel klein, rechts Kopier-Symbol. Klick auf die ganze Leiste kopiert (nicht nur das Symbol).
@@ -125,7 +126,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 - Optionen als Radio-Gruppen, Bild-Optionen als (versteckte) Checkboxen → per Tastatur bedienbar; Tap-Ziele ≥ 44px.
 - Text in der ganzen App nicht markierbar (`user-select: none`, kein Lange-Drücken-Menü), damit Klicks nicht als Markieren enden.
 - Kopf nur Titel + Zurücksetzen; keine Event-/Team-Zeile (App neutral, wiederverwendbar; E10).
-- Body-Schilder: Schildform und Schrift getrennte Ebenen; Schrift immer über der Linie, auch wo die Linie über dem Schild liegt.
+- Body-Schilder: graue Form und blauer Teil getrennt von Punkten und Schrift (eigene Ebenen); Schrift immer über der Linie, auch wo die Linie über dem Schild liegt.
 
 ## Technik
 - **T1** `index.html` + Ordner `grafiken/` (Body-Bilder), Vanilla HTML/CSS/JS, kein Build, kein Framework, kein Backend, kein Login.
@@ -172,6 +173,7 @@ Referenz: `docs/referenz-bild-karte.webp` (Nutzerskizze 13.12.2026; Handschrift-
 | E8 | Kopiertext = eine Formelzeile (F8) | Q5 |
 | E9 | Repo öffentlich, GitHub Pages aktiv; Einbindung in Discord als Activity | Q9 |
 | E12 | Anzahl nur × Charakterpunkte; Bild-Boni (Background, Thema, Story) einmal pro Bild (Nutzer 13.12.2026) | E7 (teilw.) |
+| E13 | Einheitlicher Knopf-Stil (Pfeilfeld mit Punkten links), alle Punktboxen und die Punkte-Reihe der Bild-Karte entfernt (Nutzer 13.12.2026) | — |
 | E10 | Teams final: Winterwald vs. Eiswüste. App bleibt neutral: keine Team-/Event-Anzeige, Team-Konfig entfernt | Q7 |
 | E11 | Bild-Karte nach Nutzerskizze: Background-Leiste, Knöpfe statt Checkbox-Kästchen, Story-Bonus | E5 |
 

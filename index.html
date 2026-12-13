@@ -109,8 +109,11 @@ const GRAFIKEN = {
   --schrift-dunkel: #1b1b1b;
   --schrift-hell: #ece6da;
   --leer: #262321;
-  --feld: 48px;      /* Punkte-Felder: überall gleich, quadratisch */
-  --zeichen: 29px;   /* + und × überall gleich groß */
+  /* Einheitlicher Knopf-Stil: hellgraues Punktefeld links (Pfeilspitze), blaugrauer Teil mit Kerbe */
+  /* Winkel wie beim Charakterzähler (bei 52px Höhe) */
+  --spitze: 22px;          /* Pfeilspitze außen */
+  --kerbe: 24px;           /* Spitze des blauen Teils ins Graue */
+  --punkte-breite: 60px;   /* Breite des Punktefelds inkl. Spitze; Zahl sitzt links der Kerbe */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   font-family: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
 }
@@ -152,36 +155,44 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab { position: relative; flex: 1; border: 0; border-radius: 22px 22px 0 0; padding: 8px 6px 10px; background: none; color: var(--akzent-matt); font-size: var(--ueberschrift); cursor: pointer; }
 .tab[aria-selected="true"] { padding-top: 20px; background: var(--karte); color: var(--akzent); }
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
-.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 14px; }
-.reihe { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
-.plus { width: 56px; margin: 6px 0; text-align: center; font-size: var(--zeichen); line-height: 1; }
-.badge { flex: none; width: var(--feld); height: var(--feld); border-radius: 12px; background: var(--badge); color: var(--schrift-dunkel); display: grid; place-items: center; font-size: 24px; white-space: nowrap; }
-.reihe .badge, .body-kopf .badge { justify-self: center; }
+.reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: 18px 16px 20px; }
+.reihe + .reihe { margin-top: 26px; }
+/* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
+.leiste { display: flex; min-height: 52px; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
+.punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
+.leiste .segmente { flex: 1; margin-left: calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, 100% 0, 100% 100%, var(--kerbe) 100%, 0 50%); }
+.leiste .segment:first-child { padding-left: calc(var(--kerbe) + 2px); }
+.leiste .segment:last-child { padding-right: calc(var(--spitze) + 2px); }
 .segmente { display: flex; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--option); }
 .segment { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; font-size: 17px; color: var(--schrift-dunkel); cursor: pointer; hyphens: auto; overflow-wrap: break-word; }
 .segment + .segment { border-left: 2px solid var(--rand); }
 .segment.an { background: var(--akzent); }
 .segment:hover:not(.an) { background: #9db3bc; }
 .segment:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: -6px; }
-.segment input, .schild input, .check input { position: absolute; opacity: 0; pointer-events: none; }
+.segment input, .schild input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* Body */
-.body-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; }
-.body-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr) minmax(0, .8fr); gap: 10px; margin-top: 10px; }
+.body-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, .85fr); gap: 8px; margin-top: 10px; }
 .chibi-spalte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding-bottom: 8px; }
 .figur-chibi { position: relative; z-index: 1; display: block; width: min(110px, 100%); height: auto; }
 .pfosten-spalte { position: relative; display: flex; flex-direction: column; gap: 22px; padding: 26px 0 8px; }
-/* Schild = Form (eigene Ebene, ausgeschnitten) + Schrift (darüber, immer über der Linie) */
-.schild { position: relative; z-index: 1; height: 48px; padding: 0 12px 0 28px; display: flex; align-items: center; justify-content: flex-end; color: var(--schrift-dunkel); font-size: 19px; white-space: nowrap; cursor: pointer; }
-.schild-form { position: absolute; inset: 0; background: var(--option); clip-path: polygon(0 50%, 24px 0, 100% 0, 100% 100%, 24px 100%); }
-.schild-text { position: relative; z-index: 1; }
-.schild.an .schild-form { background: var(--akzent); }
-.schild:hover:not(.an) .schild-form { background: #9db3bc; }
+/* Schild (Body, Chibi, Bild-Schalter) im Knopf-Stil: graue Form + blauer Teil als eigene Ebenen,
+   Punkte und Schrift darüber (immer über der Linie) */
+.schild { position: relative; z-index: 1; height: 52px; display: flex; align-items: center; color: var(--schrift-dunkel); font-size: 15px; line-height: 1.05; cursor: pointer; }
+.schild-form { position: absolute; inset: 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, 100% 100%, var(--spitze) 100%); }
+.schild-blau { position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--punkte-breite) - var(--kerbe)); background: var(--option); clip-path: polygon(var(--kerbe) 0, 100% 0, 100% 100%, var(--kerbe) 100%, 0 50%); }
+.schild-punkte { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; text-align: center; font-size: 15px; white-space: nowrap; }
+.schild-text { position: relative; z-index: 1; flex: 1; min-width: 0; padding: 0 10px 0 4px; text-align: right; white-space: nowrap; }
+.schild.an .schild-blau { background: var(--akzent); }
+.schild:hover:not(.an) .schild-blau { background: #9db3bc; }
 .schild:has(input:focus-visible) .schild-text { text-decoration: underline 2px; }
+/* Variante mit Spitze rechts (Chibi, Bild-Schalter) */
+.spitz-rechts .schild-form { clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
+.spitz-rechts .schild-blau { clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
+.spitz-rechts .schild-text { text-align: center; margin-left: calc(-.5 * var(--kerbe)); padding: 0 calc(.5 * var(--spitze)) 0 0; white-space: normal; }
 /* Linie webt durch die Schilder: über dem 1. und 3., unter dem 2. und 4. */
 .pfosten-spalte .schild:nth-child(odd) { z-index: auto; }   /* Form unter, Schrift über der Linie */
-.schild-chibi { width: 100%; padding: 0 22px; justify-content: center; }
-.schild-chibi .schild-form { clip-path: polygon(0 50%, 20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%); }
+.schild-chibi { width: 100%; }
 .mensch-spalte { display: flex; justify-content: center; align-items: center; }
 .figur-mensch { position: relative; z-index: 1; display: block; width: 100%; height: 290px; object-fit: contain; }
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
@@ -201,17 +212,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Bild */
 .karte-bild { display: flex; flex-direction: column; }
 .bild-leiste { margin-top: 14px; }
-.schalter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.check { position: relative; min-height: 50px; padding: 8px 10px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 16px; background: var(--option); color: var(--schrift-dunkel); font-size: 17px; line-height: 1.1; cursor: pointer; }
-.check.an { background: var(--akzent); }
-.check:hover:not(.an) { background: #9db3bc; }
-.check:has(input:focus-visible) { outline: 3px solid var(--schrift-hell); outline-offset: 2px; }
-/* Punkte-Reihe immer unten in der Karte */
-/* Punkte-Reihe: Zeichen und Felder abwechselnd, gleiche Abstände über die ganze Kartenbreite → Zeichen genau mittig */
-.bild-badges { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; }
-.op { flex: none; width: 12px; display: flex; justify-content: center; font-size: var(--zeichen); line-height: 1; }
+.schalter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
 @media (max-width: 520px) {
-  .check { hyphens: auto; }
   .segment { font-size: 16px; padding: 6px 4px; }
 }
 
@@ -344,9 +346,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   const C = SCHEMA.charakter;
   let z = neuerZustand();
 
-  function badge(wert) {
-    return `<div class="badge">${wert === null ? "" : esc(wert)}</div>`;
-  }
+  /* Punkte-Text fürs graue Pfeilfeld */
+  const punkteText = (p, ohnePlus = false) => p === null || p === undefined ? "" : (ohnePlus ? `${p}` : `+${p}`);
 
   function renderCharakter() {
     const tabs = C.tabs.map(t => `<button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}" aria-selected="${t.id === z.tab}">${esc(t.label)}</button>`).join("");
@@ -356,9 +357,10 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = o && o.id === opt.id;
         return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
       }).join("");
-      return `<div class="reihe">${badge(o ? o.punkte : null)}<fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div>`;
+      const punkte = punkteText(o ? o.punkte : null, id === C.start);
+      return `<div class="reihe"><div class="leiste"><span class="punkte">${esc(punkte)}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
     });
-    $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join('<div class="plus" aria-hidden="true">+</div>')}<div class="plus" aria-hidden="true">+</div></div>`;
+    $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join("")}</div>`;
   }
 
   /* Body-Figuren aus GRAFIKEN: Mensch zeigt den gewählten Bereich orange, Chibi wird orange, wenn gewählt. */
@@ -377,14 +379,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const stufe = C.stufen[id], o = gewaehlt(id, z), fig = figuren(o);
     const schild = (opt, extra = "") => {
       const an = o && o.id === opt.id;
-      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-text">${esc(opt.label)}</span></label>`;
+      return `<label class="schild${extra}${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(punkteText(opt.punkte))}</span><span class="schild-text">${esc(opt.label)}</span></label>`;
     };
     const chibis = stufe.optionen.filter(x => x.figur === "chibi");
     const menschen = stufe.optionen.filter(x => x.figur !== "chibi");
     $("#karte-body").innerHTML = `
-      <div class="body-kopf">${badge(o ? o.punkte : null)}<h2>${esc(stufe.label)}</h2></div>
+      <h2>${esc(stufe.label)}</h2>
       <fieldset class="body-grid" style="border:0;margin:0;padding:0;min-width:0"><legend class="sr">${esc(stufe.label)}</legend>
-        <div class="chibi-spalte">${fig.chibi}${chibis.map(k => schild(k, " schild-chibi")).join("")}</div>
+        <div class="chibi-spalte">${fig.chibi}${chibis.map(k => schild(k, " schild-chibi spitz-rechts")).join("")}</div>
         <div class="pfosten-spalte">${menschen.map(p => schild(p)).join("")}</div>
         <div class="mensch-spalte">${fig.mensch}</div>
       </fieldset>`;
@@ -401,27 +403,27 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   function renderBild() {
     const alle = SCHEMA.bild.summanden.concat(SCHEMA.bild.faktor);
-    /* Auswahl (z. B. Background): waagerechte Leiste wie in der Charakter-Karte; erneut tippen = abwählen. */
-    const leisten = alle.filter(s => s.art === "auswahl").map(s =>
-      `<div class="segmente bild-leiste" role="group" aria-label="${esc(s.label)}">${s.optionen.map(o => {
-        const an = z.bild[s.id] === o.id;
+    /* Auswahl (Background): Pfeil-Leiste wie in der Charakter-Karte; Punktefeld zeigt gewählten Wert;
+       erneut tippen = abwählen. */
+    const leisten = alle.filter(s => s.art === "auswahl").map(s => {
+      const gew = s.optionen.find(o => o.id === z.bild[s.id]);
+      const optionen = s.optionen.map(o => {
+        const an = gew && gew.id === o.id;
         return `<label class="segment${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-${o.id}" data-bild="${s.id}" value="${o.id}"${an ? " checked" : ""}><span>${esc(o.label)}</span></label>`;
-      }).join("")}</div>`);
-    /* Schalter (Thema, Story, Friendly Fire): einzelne Knöpfe nebeneinander. */
+      }).join("");
+      return `<div class="leiste bild-leiste"><span class="punkte">${esc(gew ? punkteText(gew.punkte) : "")}</span><div class="segmente" role="group" aria-label="${esc(s.label)}">${optionen}</div></div>`;
+    });
+    /* Schalter (Thema, Story, Friendly Fire): Knöpfe mit Punktefeld links und Spitze rechts. */
     const schalter = alle.filter(s => s.art === "schalter").map(s => {
       const an = !!z.bild[s.id];
-      return `<label class="check${an ? " an" : ""}"><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span>${esc(s.anLabel)}</span></label>`;
+      const wert = s.faktor ? `×${zahl(s.faktor)}` : punkteText(s.punkte);
+      const breit = wert.length > 3 ? ` style="--punkte-breite: 72px"` : "";
+      return `<label class="schild spitz-rechts${an ? " an" : ""}"${breit}><input type="checkbox" id="chk-${s.id}-an" data-bild="${s.id}" value="an"${an ? " checked" : ""}><span class="schild-form" aria-hidden="true"></span><span class="schild-blau" aria-hidden="true"></span><span class="schild-punkte">${esc(wert)}</span><span class="schild-text">${esc(s.anLabel)}</span></label>`;
     });
-    const r = berechne(z);
-    const zeichen = z => `<span class="op" aria-hidden="true">${z}</span>`;
-    /* Reihenfolge wie die Rechnung: × Anzahl (nur Charakter), + Bild-Boni, × Faktor */
-    const badges = [zeichen("×") + badge(z.anzahl)]
-      .concat(r.bild.map(b => zeichen("+") + badge(zahl(b.punkte))), zeichen("×") + badge(zahl(r.faktor)));
     $("#karte-bild").innerHTML = `<h2>${esc(SCHEMA.bild.label)}</h2>
       ${stepper()}
       ${leisten.join("")}
-      <div class="schalter">${schalter.join("")}</div>
-      <div class="bild-badges">${badges.join("")}</div>`;
+      <div class="schalter">${schalter.join("")}</div>`;
   }
 
   function renderErgebnis() {
