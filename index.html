@@ -159,6 +159,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .tab:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -6px; }
 .reihen { background: var(--karte); border-radius: 0 0 28px 28px; padding: calc(18px + var(--abstand) / 2) 16px calc(20px + var(--abstand) / 2); }   /* Inhalt ½ Knopfabstand tiefer (wie Bild-Karte) */
 .reihe + .reihe { margin-top: var(--abstand); }
+/* Knöpfe in Charakter- und Bild-Karte links/rechts je ¼ Knopfabstand eingerückt (mehr Abstand zum Rand) */
+.reihe, .karte-bild .stepper, .bild-leiste, .schalter { margin-inline: calc(var(--abstand) / 4); }
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
@@ -224,15 +226,21 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .bild-leiste { margin-top: var(--abstand); }
 .schalter { display: flex; margin-top: var(--abstand); }
 .schalter .schild { flex: 1 1 0; min-width: 0; }
-.schalter .schild + .schild { margin-left: calc(3px - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen */
+.schalter .schild + .schild { margin-left: calc(var(--abstand) / 2 - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen; Trennstreifen ½ Knopfabstand breit (waagerecht) */
 @media (max-width: 520px) {
   .segment { font-size: 15px; padding: 4px; }
-  .schalter .schild-text { font-size: 13px; }
+}
+/* Schmale Schalter-Reihe (Handy und Querformat knapp über 1100px): kleinere Schrift */
+.schalter { container-type: inline-size; }
+@container (max-width: 400px) {
+  .schalter .schild-text { font-size: 13px; line-height: 1; padding-left: 2px; }
+  .schalter .kerbe-rechts .schild-text { padding-right: var(--spitze); }
+  .schalter .spitz-rechts .schild-text { padding-right: 3px; }
 }
 /* Schmale Body-Karte (Handy und Querformat knapp über 1100px): Schrift der Körperknöpfe kleiner */
 .body-grid { container-type: inline-size; }
 @container (max-width: 380px) {
-  .pfosten-spalte .schild-text { font-size: 13px; padding: 0 5px 0 2px; white-space: normal; }
+  .pfosten-spalte .schild-text { font-size: 13px; padding: 0 3px 0 0; white-space: normal; }
 }
 
 /* Ergebnis */
