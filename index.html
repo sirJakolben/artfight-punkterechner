@@ -226,7 +226,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .bild-leiste { margin-top: var(--abstand); }
 .schalter { display: flex; margin-top: var(--abstand); }
 .schalter .schild { flex: 1 1 0; min-width: 0; }
-.schalter .schild + .schild { margin-left: calc(var(--abstand) / 2 - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen; Trennstreifen ½ Knopfabstand breit (waagerecht) */
+.schalter .schild + .schild { margin-left: calc(var(--abstand) * .35 - var(--spitze)); }   /* Spitze sitzt in der Kerbe des vorigen; Trennstreifen 0,35 × Knopfabstand breit (waagerecht; ½ minus 30 %) */
 @media (max-width: 520px) {
   .segment { font-size: 15px; padding: 4px; }
 }
