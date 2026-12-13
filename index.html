@@ -119,7 +119,8 @@ const GRAFIKEN = {
   --punkte-breite: calc(var(--grau) + var(--kerbe));   /* bis zum Ende der Kerbe */
   --abstand: 31px;         /* einheitlicher senkrechter Abstand zwischen Knöpfen (erste Karte 26px + 20 %) */
   --trenner: calc(var(--abstand) * .35);   /* Trennstreifen zwischen Knöpfen (waagerecht gemessen) */
-  --warnung: #e5483b;      /* roter Pfeil: Pflichtreihe noch ohne Auswahl */
+  --warnung: #e5483b;      /* rotes Sternchen: Pflichtreihe noch ohne Auswahl */
+  --zusatz: calc(var(--grau) * .4);   /* weißes Zusatzfeld je weiterem Charakter (halbes Punktefeld − 20 %) */
   --ueberschrift: clamp(24px, 7.5vw, 30px);
   --serif: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -169,11 +170,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Pfeil-Leiste: Punktefeld links, Optionen rechts; beide Enden spitz */
 .leiste { display: flex; height: var(--hoehe); padding: var(--rahmen) 0; background: var(--badge); clip-path: polygon(0 50%, var(--spitze) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--spitze) 100%); }
 .punkte { flex: none; width: var(--punkte-breite); padding: 0 var(--kerbe) 0 8px; display: grid; place-items: center; font-size: 17px; color: var(--schrift-dunkel); white-space: nowrap; }
-.punkte.fehlt { position: relative; }
-/* Pflichtreihe ohne Auswahl: von links roter Streifen, Trenner, dann Weiß (Form wie Trenner der Bild-Schalter) */
-.punkte.fehlt::before, .punkte.fehlt::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--spitze) + var(--trenner)); clip-path: polygon(0 50%, var(--spitze) 0, 100% 0, calc(100% - var(--spitze)) 50%, 100% 100%, var(--spitze) 100%); }
-.punkte.fehlt::before { left: 0; background: var(--warnung); }
-.punkte.fehlt::after { left: var(--trenner); background: var(--karte); }
+.stern { color: var(--warnung); font-size: 24px; line-height: 1; padding-top: 6px; }   /* Pflichtreihe ohne Auswahl */
 .leiste .segmente { flex: 1; margin: 0 0 0 calc(-1 * var(--kerbe)); border-radius: 0; clip-path: polygon(var(--kerbe) 0, calc(100% - var(--spitze)) 0, 100% 50%, calc(100% - var(--spitze)) 100%, var(--kerbe) 100%, 0 50%); }
 .leiste .segment { min-height: 0; }
 .leiste .segment { font-size: 15px; }
@@ -196,7 +193,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .pfosten-spalte { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--abstand); padding: calc(26px - var(--abstand) / 2) 0 8px calc(var(--n) * var(--schritt));
   --kb: calc((100cqw - 16px) * .37);   /* Knopfbreite */
   /* Schritt je Zusatzfeld: halbes Punktefeld + Trenner; wird enger, wenn sonst kein Platz */
-  --schritt: max(2px, min(calc(var(--grau) / 2 + var(--trenner)), calc((100cqw - var(--kb) - 8px - var(--fw) - var(--cr)) / max(1, var(--n))))); }
+  --schritt: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - var(--kb) - 8px - var(--fw) - var(--cr)) / max(1, var(--n))))); }
 /* Schild (Body, Chibi, Bild-Schalter) im Knopf-Stil: graue Form + blauer Teil als eigene Ebenen,
    Punkte und Schrift darüber (immer über der Linie) */
 .schild { position: relative; z-index: 1; height: var(--hoehe); display: flex; align-items: center; color: var(--schrift-dunkel); font-size: 15px; line-height: 1.05; cursor: pointer; }
@@ -229,12 +226,15 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* Zähler wie Referenz: hellgraue Außenform mit Pfeilspitzen, blaugraue Mitte, deren Spitzen ins Hellgraue ragen */
 .stepper { --zs: calc(var(--spitze) + 4px); position: relative; container-type: inline-size; display: flex; height: calc(var(--hoehe) + 10px); background: var(--badge); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--schrift-dunkel); font-size: 30px; cursor: pointer; }
-/* Zusatzfelder je weiterem Charakter abwechselnd links (L) und rechts (R); Schritt wird enger, wenn sonst kein Platz */
-.stepper { --ss: max(2px, min(calc(var(--grau) / 2 + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) - 145px) / (2 * max(1, var(--L)))))); }
-.stepper .weniger { width: calc(var(--punkte-breite) + var(--L) * var(--ss)); padding: 0 var(--kerbe) 0 calc(8px + var(--L) * var(--ss)); }
-.stepper .mehr { width: calc(var(--punkte-breite) + var(--R) * var(--ss)); padding: 0 calc(8px + var(--R) * var(--ss)) 0 var(--kerbe); }
-.stepper .extra { --sp: var(--zs); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); left: calc((var(--j) - 1) * var(--ss)); }
-.stepper .extra.rechts { left: auto; right: calc((var(--j) - 1) * var(--ss)); transform: scaleX(-1); }
+/* Zusatzfelder je weiterem Charakter abwechselnd links (L) und rechts (R), innen vor den Spitzen der Mitte, innerhalb des Rahmens;
+   Schritt wird enger, wenn sonst kein Platz */
+.stepper { --ss: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) - var(--text)) / max(1, var(--L) + var(--R)))));
+  --text: 147px; }   /* Platz für „N Charaktere“ */
+.stepper.zweistellig { --text: 160px; }
+.stepper .weniger { width: calc(var(--punkte-breite) + var(--L) * var(--ss)); padding: 0 calc(var(--kerbe) + var(--L) * var(--ss)) 0 8px; }
+.stepper .mehr { width: calc(var(--punkte-breite) + var(--R) * var(--ss)); padding: 0 8px 0 calc(var(--kerbe) + var(--R) * var(--ss)); }
+.stepper .extra { --sp: var(--kerbe); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); top: 5px; bottom: 5px; left: calc(var(--punkte-breite) - var(--kerbe) + (var(--L) - var(--j)) * var(--ss)); }
+.stepper .extra.rechts { left: auto; right: calc(var(--punkte-breite) - var(--kerbe) + (var(--R) - var(--j)) * var(--ss)); transform: scaleX(-1); }
 .stepper button:hover:not(:disabled), .stepper button:focus-visible { outline: none; color: #b8650c; }
 .stepper button:disabled { cursor: default; color: #a39d97; }   /* erst bei gültiger Eingabe änderbar */
 /* Rahmen: 5px hellgraue Fläche oben/unten zusätzlich um die blaugraue Mitte; Mitte hat Standardhöhe */
@@ -442,8 +442,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         const an = o && o.id === opt.id;
         return `<label class="segment${an ? " an" : ""}"><input type="radio" id="opt-${id}-${opt.id}" name="stufe-${id}" data-stufe="${id}" value="${opt.id}"${an ? " checked" : ""}><span>${esc(opt.label)}</span></label>`;
       }).join("");
-      /* Pflichtangabe: ohne Auswahl roter Pfeil statt Punkte */
-      return `<div class="reihe"><div class="leiste"><span class="punkte${o ? "" : " fehlt"}">${o ? esc(punkteText(o.punkte)) : ""}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
+      /* Pflichtangabe: ohne Auswahl rotes Sternchen statt Punkte */
+      return `<div class="reihe"><div class="leiste"><span class="punkte">${o ? esc(punkteText(o.punkte)) : '<span class="stern">*</span>'}</span><fieldset class="segmente"><legend class="sr">${esc(C.stufen[id].label)}</legend>${segmente}</fieldset></div></div>`;
     });
     $("#karte-charakter").innerHTML = `<div class="tabs" role="tablist" aria-label="Style-Art">${tabs}</div><div class="reihen">${reihen.join("")}</div>`;
   }
@@ -489,7 +489,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     const ok = berechne(z).vollstaendig, extra = z.anzahl - 1, L = Math.ceil(extra / 2), R = Math.floor(extra / 2);
     const felder = (k, seite) => Array.from({ length: k }, (_, j) => `<span class="extra${seite}" style="--j:${j + 1}" aria-hidden="true"></span>`).join("");
     const aus = ok ? "" : " disabled";
-    return `<div class="stepper${ok ? " gueltig" : ""}" style="--L:${L};--R:${R}">${felder(L, "")}${felder(R, " rechts")}
+    return `<div class="stepper${ok ? " gueltig" : ""}${z.anzahl >= 10 ? " zweistellig" : ""}" style="--L:${L};--R:${R}">${felder(L, "")}${felder(R, " rechts")}
           <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger"${aus}>−</button>
           <output aria-live="polite">${z.anzahl} ${z.anzahl === 1 ? "Charakter" : "Charaktere"}</output>
           <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr"${aus}>+</button>
