@@ -163,15 +163,14 @@ const GRAFIKEN = {
   --feld-wert: 22px;       /* Höhe Wert-Badge */
   --wert-breite: 76px;     /* Breite Wert-Badge */
   --abstand: 31px;         /* senkrechter Abstand zwischen Reihen */
-  /* Charakterzähler (alte Form): Höhe, Pfeilspitze, Spitzen der Mitte, Breite −/+-Fläche, Zusatzfelder */
+  --kopfzeile: 44px;       /* Kopfzeile jeder Karte (Überschrift, Pille) */
+  /* Charakterzähler (alte Form): Höhe, Pfeilspitze, Spitzen der Mitte, Breite −/+-Fläche */
   --hoehe: 44px;
   --zaehler-spitze: 20px;  /* Außenspitze (FigCraft-Entwurf 24.12.) */
   --kerbe: 15px;           /* Spitzen der Mitte */
   --zahl-spitze: 7px;      /* seitliche Spitzen der Zahl-Box */
   --grau: 44px;
   --punkte-breite: calc(var(--grau) + var(--kerbe));
-  --zusatz: calc(var(--grau) * .4);
-  --trenner: calc(var(--abstand) * .35);
   font-family: var(--sans);
 }
 h1, h2 { font-family: var(--anzeige); text-transform: uppercase; }   /* Überschriften; Großbuchstaben wie Prototyp (Kleinbuchstaben der Schrift sehen anders aus) */
@@ -211,6 +210,8 @@ h1 { margin: 0; font-weight: 400; font-size: 48px; line-height: 1.12; letter-spa
 }
 .karte { container-type: inline-size; background: var(--karte); border-radius: 28px; padding: 16px 16px calc(16px + var(--abstand) / 2); }   /* unten ½ Reihenabstand mehr Platz */
 h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--akzent); }
+/* Kopfzeilen von Style, Bild und Punkte gleich hoch (= Höhe der Punkte-Pille), Überschrift senkrecht mittig: alle auf einer Linie (E27) */
+.karte > h2, .wertung-kopf { min-height: var(--kopfzeile); display: flex; align-items: center; }
 
 /* Style: Bildkarten Drawing/Painting/3D wie Prototyp (fehliqs), darunter die Reihen */
 .arten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 12px 0 0; padding: 0; border: 0; min-width: 0; }
@@ -258,7 +259,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .feld.an .wert { background: var(--segment-auswahl-wert); color: var(--segment-auswahl-text); }
 .feld:not(.an):not(:disabled):hover { background: var(--segment-hover); }
 .feld:has(input:focus-visible), .feld:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: -5px; }
-.anzahl-marke { flex: none; font-weight: 700; letter-spacing: 0; }   /* „×2“: mehrere Charaktere mit diesem Format */
+.werte { display: flex; justify-content: center; gap: 4px; width: 100%; }   /* Wert-Badge + „×n“-Badge nebeneinander */
+.werte .wert { flex: 0 1 var(--wert-breite); min-width: 0; }
+.werte .wert + .wert { flex-basis: calc(var(--wert-breite) / 2 * 1.2); }   /* „×n“: halbe Wert-Badge + 20 % (E26, E28) */
 /* Hilfe: abgerundetes Dreieck mit „?“ in der Ecke rechts oben; Klickfläche = Dreieck (clip-path) */
 .hilfe { position: absolute; top: 0; right: 0; width: var(--kerbe-gross); height: var(--kerbe-gross); padding: 0; border: 0; background: none; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .hilfe svg { position: absolute; top: 0; right: 0; width: 28px; height: 28px; }
@@ -269,15 +272,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .hilfe:focus-visible path { stroke: var(--schrift-hell); }
 .karte { position: relative; }
 /* „?“ der ganzen Sektion: orange Pille oben rechts (E21) */
-.hilfe.pille { top: 12px; right: 12px; width: 48px; height: 31px; display: grid; place-items: center; border-radius: 15.5px; background: var(--akzent); clip-path: none; }
+.hilfe.pille { top: calc(16px + (var(--kopfzeile) - 31px) / 2); right: 16px; width: 48px; height: 31px; display: grid; place-items: center; border-radius: 15.5px; background: var(--akzent); clip-path: none; }
 .hilfe.pille span { position: static; color: var(--schrift-schwarz); }
 .hilfe.pille:hover, .hilfe.pille[aria-expanded="true"] { background: var(--akzent-hell); }
 .hilfe.pille:focus-visible { outline: 2px solid var(--schrift-hell); outline-offset: 2px; }
 .karte > .hilfe-text { margin-top: 12px; }
 .hilfe-text { margin: 6px 0 0; padding: 10px 12px; background: var(--segment-wert-flaeche); color: var(--segment-text); font-size: 14px; line-height: 1.35;
   clip-path: polygon(var(--kerbe-mittel) 0, 100% 0, 100% calc(100% - var(--kerbe-mittel)), calc(100% - var(--kerbe-mittel)) 100%, 0 100%, 0 var(--kerbe-mittel)); }
-/* Zusatzfeld je weiterem Charakter im Zähler: hellblauer Streifen, abwechselnd links/rechts innen; Trenner = Lücke */
-.extra { position: absolute; top: 0; bottom: 0; width: calc(var(--sp) + var(--d) - var(--tw)); background: var(--segment-auswahl); clip-path: polygon(0 50%, var(--sp) 0, 100% 0, calc(100% - var(--sp)) 50%, 100% 100%, var(--sp) 100%); }
 /* Charakterzähler (alte Form, Farben E20): hellblaue Außenform mit Pfeilspitzen, dunkelblaue Mitte, deren Spitzen ins Hellblaue ragen */
 .stepper { --zs: var(--zaehler-spitze); position: relative; container-type: inline-size; display: flex; height: calc(var(--hoehe) + 10px); background: var(--segment-auswahl); clip-path: polygon(0 50%, var(--zs) 0, calc(100% - var(--zs)) 0, 100% 50%, calc(100% - var(--zs)) 100%, var(--zs) 100%); }   /* Außenspitze mitskaliert = gleicher Winkel */
 .stepper button { position: relative; z-index: 1; flex: none; width: var(--punkte-breite); border: 0; background: none; color: var(--segment-auswahl-text); cursor: pointer; display: grid; place-items: center; }
@@ -287,22 +288,13 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 /* „Charaktere“ + „×N“ in Box: so hoch wie die Wert-Badge, Spitzen links/rechts (FigCraft-Entwurf), hell wie gewählte Badge */
 .stepper .zahl-box { display: inline-grid; place-items: center; min-width: 46px; height: var(--feld-wert); margin-left: 12px; padding: 0 var(--zahl-spitze); background: var(--segment-auswahl-wert); color: var(--segment-auswahl-text); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums;
   clip-path: polygon(var(--zahl-spitze) 0, calc(100% - var(--zahl-spitze)) 0, 100% 50%, calc(100% - var(--zahl-spitze)) 100%, var(--zahl-spitze) 100%, 0 50%); }
-/* Zusatzfelder je weiterem Charakter abwechselnd links (L) und rechts (R), innen vor den Spitzen der Mitte, innerhalb des Rahmens;
-   die blaue Mitte reicht unter die Felder, Trenner-Lücken zeigen Blau. Schritt wird enger, wenn sonst kein Platz */
-.stepper { --frei: 16px;   /* so weit dürfen Zusatzfelder in die −/+-Fläche ragen */
-  --ss: max(2px, min(calc(var(--zusatz) + var(--trenner)), calc((100cqw - 2 * var(--punkte-breite) + 2 * var(--frei) - var(--text)) / max(1, var(--L) + var(--R)))));
-  --bl: calc(var(--punkte-breite) + max(0px, var(--L) * var(--ss) - var(--frei)));   /* Breite der −-Fläche */
-  --br: calc(var(--punkte-breite) + max(0px, var(--R) * var(--ss) - var(--frei)));   /* Breite der +-Fläche */
-  --text: 190px; }   /* Platz für „Charaktere [×N]“ */
-.stepper .weniger { width: var(--bl); padding: 0 calc(var(--kerbe) + var(--L) * var(--ss)) 0 6px; }   /* Strichmitte 25px vom Außenrand */
-.stepper .mehr { width: var(--br); padding: 0 6px 0 calc(var(--kerbe) + var(--R) * var(--ss)); }
-.stepper .extra { --sp: var(--kerbe); --d: var(--ss); --tw: min(var(--trenner), var(--ss) / 2); z-index: 1; top: 5px; bottom: 5px; left: calc(var(--bl) - var(--kerbe) - var(--j) * var(--ss)); }   /* über der blauen Mitte (clip-path = eigene Ebene) */
-.stepper .extra.rechts { left: auto; right: calc(var(--br) - var(--kerbe) - var(--j) * var(--ss)); transform: scaleX(-1); }
+.stepper .weniger { width: var(--punkte-breite); padding: 0 var(--kerbe) 0 6px; }   /* Strichmitte 25px vom Außenrand */
+.stepper .mehr { width: var(--punkte-breite); padding: 0 6px 0 var(--kerbe); }
 .stepper button:hover:not(:disabled), .stepper button:focus-visible { outline: none; color: var(--badge); }
 .stepper button:disabled { cursor: default; opacity: .35; }   /* − bei 1, + beim Maximum */
 /* Rahmen: 5px hellblaue Fläche oben/unten zusätzlich um die dunkelblaue Mitte; Mitte hat Standardhöhe */
 .stepper { padding: 5px 0; }
-.stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * (var(--kerbe) + var(--R) * var(--ss))) 0 calc(-1 * (var(--kerbe) + var(--L) * var(--ss))); padding: 0 calc(var(--kerbe) + var(--R) * var(--ss)) 0 calc(var(--kerbe) + var(--L) * var(--ss)); display: flex; align-items: center; justify-content: center; background: var(--segment-flaeche); color: var(--segment-text); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
+.stepper output { flex: 1; min-width: 0; margin: 0 calc(-1 * var(--kerbe)); padding: 0 var(--kerbe); display: flex; align-items: center; justify-content: center; background: var(--segment-flaeche); color: var(--segment-text); font-size: 23px; white-space: nowrap; clip-path: polygon(0 50%, var(--kerbe) 0, calc(100% - var(--kerbe)) 0, 100% 50%, calc(100% - var(--kerbe)) 100%, var(--kerbe) 100%); }
 
 /* Body: Felder untereinander links, Figur rechts. Maße der Figuren: Mensch 223×640, rechter Fuß (vom Betrachter)
    bei 73,5 % der Breite, Knöchel 10,2 % über dem Boden */
@@ -331,7 +323,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   .ergebnis { padding-left: 0; padding-right: 0; }   /* Handy: wie die Karten bis an den Rand */
 }
 /* Leiste (FigCraft-Entwurf 24.12.): Kartenfarbe, links „Punkte“, rechts orange Pille mit Gesamt und Kopieren-Chip; alles mittig auf einer Linie */
-.ergebnis-innen { display: flex; align-items: center; gap: 24px; min-height: 96px; padding: 26px 18px; border-radius: 28px; background: var(--karte); }
+.ergebnis-innen { display: flex; align-items: center; gap: 24px; min-height: 96px; padding: 26px 16px; border-radius: 28px; background: var(--karte); }   /* links wie die Karten 16px */
 .ergebnis-pille { flex: 1; max-width: 320px; margin-left: auto; height: 44px; display: flex; align-items: center; padding: 0 7.5px; border-radius: 22px; background: var(--akzent); cursor: pointer; }
 .ergebnis-pille:hover { background: var(--akzent-hell); }
 .gesamt { flex: 1; text-align: center; color: var(--schrift-schwarz); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -344,8 +336,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   .ergebnis { display: none; }
   .wertung { display: block; position: sticky; top: 16px; }
 }
-.wertung-karte { display: flex; flex-direction: column; gap: 24px; padding: 20px 24px; border: 1px solid var(--wertung-rand); border-radius: 28px; background: var(--karte); box-shadow: 0 16px 40px var(--schatten); }
-.wertung-kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.wertung-karte { display: flex; flex-direction: column; gap: 24px; padding: 15px; border: 1px solid var(--wertung-rand); border-radius: 28px; background: var(--karte); box-shadow: 0 16px 40px var(--schatten); }
+.wertung-kopf { display: flex; align-items: center; gap: 16px; }   /* wie Handy-Leiste: „Punkte“ + orange Pille (E26) */
 .wertung-kopieren { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; border-radius: 8px; background: var(--wertung-knopf); color: var(--schrift-hell); font-size: 14px; font-weight: 600; cursor: pointer; }
 .wertung-kopieren:hover, .wertung-kopieren:focus-visible { background: var(--wertung-knopf-hover); outline: none; }
 .wertung-liste { display: flex; flex-direction: column; gap: 8px; font-size: 16px; letter-spacing: .02em; }
@@ -354,10 +346,9 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .wertung-zeile b { font-weight: 400; color: var(--akzent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wertung-zeile.fehlt { color: var(--gedaempft); }
 .wertung-zeile.fehlt b { color: var(--gedaempft); }
-.wertung-summe { display: flex; flex-direction: column; align-items: flex-end; gap: 18px; padding-top: 16px; border-top: 1px solid var(--wertung-trenner); }
+.wertung-summe { padding-top: 16px; border-top: 1px solid var(--wertung-trenner); }
 .wertung-formel { font-size: 15px; text-align: right; color: var(--schrift-hell); }
 .wertung-formel.unvalide { color: var(--gedaempft); }
-.wertung-pille { min-width: 79px; height: 44px; padding: 6px 16px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--akzent); color: var(--schrift-schwarz); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 </style>
 </head>
@@ -391,15 +382,17 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       <div class="wertung-karte">
         <div class="wertung-kopf">
           <h2>Punkte</h2>
-          <button class="wertung-kopieren" id="wertung-kopieren" type="button" aria-label="Ergebnis kopieren">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
-            <span id="wertung-kopieren-text">Kopieren</span>
-          </button>
+          <div class="ergebnis-pille" title="Klicken zum Kopieren">
+            <span class="gesamt" id="wertung-gesamt"></span>
+            <button class="wertung-kopieren" id="wertung-kopieren" type="button" aria-label="Ergebnis kopieren">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+              <span id="wertung-kopieren-text">Kopieren</span>
+            </button>
+          </div>
         </div>
         <div class="wertung-liste" id="wertung-liste"></div>
         <div class="wertung-summe">
           <div class="wertung-formel" id="wertung-formel"></div>
-          <div class="wertung-pille" id="wertung-gesamt"></div>
         </div>
       </div>
     </aside>
@@ -548,8 +541,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   /* Auswahlfeld: Gruppe von Feldern (Name + Wert-Badge) mit Hilfe; felder = fertiges HTML */
   const auswahl = (id, label, hilfe, felder, klasse = "") =>
     `<div class="auswahl"><fieldset class="felder${klasse}"><legend class="sr">${esc(label)}</legend>${felder}</fieldset>${hilfeKnopf(id, hilfe)}${hilfeText(id, hilfe)}</div>`;
-  const feld = ({ an, typ, inputId, name, wert, daten, inhalt }) =>
-    `<label class="feld${an ? " an" : ""}"><input type="${typ}" id="${inputId}" ${daten}${an ? " checked" : ""}><span class="feld-name">${inhalt || esc(name)}</span><span class="wert">${esc(wert)}</span></label>`;
+  /* mal: zweite Badge „×n“ rechts neben der Wert-Badge (Body: so viele Charaktere haben dieses Format) */
+  const feld = ({ an, typ, inputId, name, wert, daten, inhalt, mal }) => {
+    const badge = `<span class="wert">${esc(wert)}</span>`;
+    return `<label class="feld${an ? " an" : ""}"><input type="${typ}" id="${inputId}" ${daten}${an ? " checked" : ""}><span class="feld-name">${inhalt || esc(name)}</span>${mal ? `<span class="werte">${badge}<span class="wert">×${mal}</span></span>` : badge}</label>`;
+  };
 
   function renderStyle() {
     /* Bildkarten statt Tabs: Radio je Style-Art, Bild aus GRAFIKEN.arten (leer = Platzhalter) */
@@ -584,16 +580,15 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   /* Bild: oben Charakteranzahl, darunter Body je Charakter (Felder untereinander + Figur), unten Thema/Story/Friendly Fire */
   function renderBild() {
-    /* Zähler (alte Form): je weiterem Charakter ein Zusatzfeld, abwechselnd links und rechts */
-    const A = SCHEMA.anzahl, extra = z.anzahl - 1, L = Math.ceil(extra / 2), R = Math.floor(extra / 2);
-    const extras = (k, seite) => Array.from({ length: k }, (_, j) => `<span class="extra${seite}" style="--j:${j + 1}" aria-hidden="true"></span>`).join("");
-    const zaehler = `<div class="stepper" style="--L:${L};--R:${R}">${extras(L, "")}${extras(R, " rechts")}
+    /* Zähler (alte Form) */
+    const A = SCHEMA.anzahl;
+    const zaehler = `<div class="stepper">
         <button type="button" class="weniger" id="weniger" aria-label="Ein Charakter weniger"${z.anzahl <= A.min ? " disabled" : ""}><span class="zeichen" aria-hidden="true"></span></button>
         <output aria-live="polite">Charaktere<span class="zahl-box">×${z.anzahl}</span></output>
         <button type="button" class="mehr" id="mehr" aria-label="Ein Charakter mehr"${z.anzahl >= A.max ? " disabled" : ""}><span class="zeichen" aria-hidden="true"></span></button>
       </div>`;
 
-    /* Body: jedes gewählte Format leuchtet; ×n = so viele Charaktere haben dieses Format */
+    /* Body: jedes gewählte Format leuchtet, mit Badge „×n“ = so viele Charaktere haben dieses Format */
     const id = koerperStufe(z), st = id && C.stufen[id];
     let body = "";
     if (st) {
@@ -601,7 +596,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       const felder = st.optionen.map(opt => {
         const n = anz(opt.id);
         return feld({ an: n > 0, typ: "checkbox", inputId: `opt-${id}-${opt.id}`, daten: `data-koerper="${id}" value="${opt.id}"`,
-          inhalt: `${esc(opt.label)}${n > 1 ? `<span class="anzahl-marke">×${n}</span>` : ""}`, wert: punkteText(opt.punkte) });
+          name: opt.label, wert: punkteText(opt.punkte), mal: n });
       }).join("");
       body = `<div class="body-block">${auswahl(id, st.label, st.hilfe, felder, " senkrecht")}<div class="mensch-spalte">${figuren(st.optionen.filter(o => anz(o.id)))}</div></div>`;
     }
