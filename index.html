@@ -128,6 +128,7 @@ const GRAFIKEN = {
   --akzent: #f9ad55;       /* Überschriften, Hilfe-Pille, Body-Figur, Punktwerte */
   --akzent-hell: #fbc382;  /* Hilfe-Pille: Hover, offen */
   --aufleuchten: #ffd23f;  /* Titel-„R“ wird beim Zurücksetzen kurz gelb */
+  --punktwelle: rgba(255, 210, 63, .5);   /* Punktwelle auf dunklem Grund */
   --badge: #ffffff;        /* Ergebnisleiste: weiß */
   /* Auswahlfelder (Entwurf des Nutzers in FigCraft, Variablen „Segment/…“) */
   --segment-flaeche: #2f4256;
@@ -186,11 +187,14 @@ button, input { font: inherit; }
 .kopf { background: var(--kopf); color: var(--schrift-schwarz); }
 .kopf-innen { max-width: 402px; min-height: 625px; margin: 0 auto; padding: 82px 26px 44px; display: flex; flex-direction: column; align-items: center; }
 h1 { margin: 0; font-weight: 400; font-size: 48px; line-height: 1.12; letter-spacing: .02em; text-align: center; }
-/* Versteckte Schalter im Titel (E30): „I“ schaltet die Linie an/aus (an = hellblau; Start: aus), erstes „R“ setzt den Rechner zurück (Welle: Buchstaben werden nacheinander gelb) */
+/* Versteckte Schalter im Titel (E30): „I“ schaltet die Linie an/aus (an = hellblau; Start: aus), jedes große „R“ außerhalb von Knöpfen (Titel, Erklärtext, Punkte-Liste, Hilfetexte) setzt den Rechner zurück (Welle) */
 .titel-knopf { cursor: pointer; outline: none; transition: color .2s; }
 .titel-knopf:focus-visible { text-decoration: underline 3px; text-underline-offset: 4px; }
 .titel-i[aria-pressed="true"] { color: var(--segment-auswahl); }
 /* Welle beim Zurücksetzen: per JS (Web Animations), jeder Buchstabe nacheinander kurz gelb; mehrere Wellen laufen parallel */
+/* Punktwelle auf dunklem Grund: Punktraster, per Maske nur als wandernder Ring sichtbar (Radius per JS) */
+.punktwelle { position: absolute; inset: 0; display: block; border-radius: inherit; pointer-events: none;
+  background-image: radial-gradient(circle, var(--punktwelle) 1.3px, transparent 1.8px); background-size: 10px 10px; }
 .banner { width: 100%; max-width: 720px; margin-top: 76px; aspect-ratio: 8827 / 2691; display: grid; place-items: center; color: var(--gedaempft); font-size: 16px; }
 .banner.leer { border: 2px dashed var(--kopf-rahmen); border-radius: 12px; }
 .banner img { width: 100%; height: 100%; object-fit: contain; }
@@ -366,7 +370,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 <body>
 <header class="kopf">
   <div class="kopf-innen">
-    <h1 id="titel" aria-label="Artfight Rechner"><span class="b" style="--n:0">A</span><span class="b titel-knopf titel-r" id="titel-r" role="button" tabindex="0" aria-label="Rechner zurücksetzen" style="--n:1">r</span><span class="b" style="--n:2">t</span><span class="b" style="--n:3">f</span><span class="b titel-knopf titel-i" id="titel-i" role="button" tabindex="0" aria-pressed="false" aria-label="Linie ein- und ausschalten" style="--n:4">i</span><span class="b" style="--n:5">g</span><span class="b" style="--n:6">h</span><span class="b" style="--n:7">t</span> <span class="b" style="--n:8">R</span><span class="b" style="--n:9">e</span><span class="b" style="--n:10">c</span><span class="b" style="--n:11">h</span><span class="b" style="--n:12">n</span><span class="b" style="--n:13">e</span><span class="b" style="--n:14">r</span></h1>
+    <h1 id="titel" class="wellen-text" data-text="Artfight Rechner" aria-label="Artfight Rechner"><span class="b" style="--n:0">A</span><span class="b titel-knopf titel-r" id="titel-r" role="button" tabindex="0" aria-label="Rechner zurücksetzen" style="--n:1">r</span><span class="b" style="--n:2">t</span><span class="b" style="--n:3">f</span><span class="b titel-knopf titel-i" id="titel-i" role="button" tabindex="0" aria-pressed="false" aria-label="Linie ein- und ausschalten" style="--n:4">i</span><span class="b" style="--n:5">g</span><span class="b" style="--n:6">h</span><span class="b" style="--n:7">t</span> <span class="b titel-knopf titel-r" role="button" tabindex="0" aria-label="Rechner zurücksetzen" style="--n:8">R</span><span class="b" style="--n:9">e</span><span class="b" style="--n:10">c</span><span class="b" style="--n:11">h</span><span class="b" style="--n:12">n</span><span class="b" style="--n:13">e</span><span class="b titel-knopf titel-r" role="button" tabindex="0" aria-label="Rechner zurücksetzen" style="--n:14">r</span></h1>
     <div class="banner leer" id="banner">Platz für den Banner</div>
     <p class="kopf-text">Du hast jemanden aus dem anderen Team gezeichnet? Wähle unten aus, wie dein Bild gemacht ist – der Rechner zählt die Punkte und gibt dir eine Zeile zum Kopieren.</p>
   </div>
@@ -547,7 +551,14 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   let offeneHilfe = null;
   /* pille = „?“ der ganzen Karte (orange Pille), sonst Dreieck in der Ecke des Auswahlfelds */
   const hilfeKnopf = (id, text, pille = false) => text ? `<button type="button" class="hilfe${pille ? " pille" : ""}" data-hilfe="${id}" aria-expanded="${offeneHilfe === id}" aria-controls="hilfe-${id}" aria-label="Erklärung">${pille ? "" : `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 H26 V25 Z"/></svg>`}<span aria-hidden="true">?</span></button>` : "";
-  const hilfeText = (id, text) => text && offeneHilfe === id ? `<p class="hilfe-text" id="hilfe-${id}">${esc(text)}</p>` : "";
+  /* Wellen-Text (E30): enthält ein Text ein großes „R“, wird er in Buchstaben zerlegt; jedes „R“ setzt beim Klick zurück,
+     die Welle läuft von dort durch diesen Text. Für Bildschirmleser bleibt der Text als Ganzes lesbar (.sr). */
+  const wellenText = (str, immer = false) => {
+    if (!immer && !String(str).includes("R")) return esc(str);
+    const zeichen = [...String(str)].map((c, n) => c === " " ? " " : `<span class="b${c === "R" ? " titel-knopf titel-r" : ""}" style="--n:${n}">${esc(c)}</span>`).join("");
+    return `<span class="wellen-text" data-text="${esc(str)}" aria-hidden="true">${zeichen}</span><span class="sr">${esc(str)}</span>`;
+  };
+  const hilfeText = (id, text) => text && offeneHilfe === id ? `<p class="hilfe-text" id="hilfe-${id}">${wellenText(text)}</p>` : "";
 
   /* Auswahlfeld: Gruppe von Feldern (Name + Wert-Badge) mit Hilfe; felder = fertiges HTML */
   const auswahl = (id, label, hilfe, felder, klasse = "") =>
@@ -631,7 +642,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
   /* Punkte-Spalte (Querformat): Reihen je Charakter, Anzahl, Body-Formate, Bild-Boni (Schalter nur wenn an), Faktor.
      Fehlende Pflichtangaben gedämpft mit „–“. Summe stimmt mit der Formel überein: Reihen × Anzahl + Σ Body. */
   function renderWertung(r) {
-    const zeile = (text, wert, fehlt) => `<div class="wertung-zeile${fehlt ? " fehlt" : ""}"><span>${esc(text)}</span><b>${esc(wert)}</b></div>`;
+    const zeile = (text, wert, fehlt) => `<div class="wertung-zeile${fehlt ? " fehlt" : ""}"><span>${wellenText(text)}</span><b>${esc(wert)}</b></div>`;
     const kid = koerperStufe(z), tab = C.tabs.find(t => t.id === z.tab);
     const zeilen = [`<div class="wertung-titel">${esc(tab.label)}</div>`];
     for (const p of r.posten) if (p.stufe !== kid) zeilen.push(p.option ? zeile(p.option, punkteText(p.punkte)) : zeile(p.label, "–", true));
@@ -707,11 +718,28 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 
   function render() {
     const fokus = document.activeElement && document.activeElement.id;
+    /* Laufende Wellen erhalten (E30): Erklärungen und Texte der Punkte-Liste mit laufender Welle (oder Punktwelle)
+       werden nach dem Neuzeichnen wieder eingesetzt, wenn ihr Text gleich geblieben ist – so überlagern sich mehrere Wellen */
+    const laufend = el => el.getAnimations({ subtree: true }).length > 0 || !!el.querySelector(".punktwelle");
+    const dynamisch = g => !g.closest(".hilfe-text, #titel, .kopf-text");
+    const alteHilfen = [...document.querySelectorAll(".hilfe-text")].filter(laufend);
+    const alteTexte = [...document.querySelectorAll(".wellen-text")].filter(g => dynamisch(g) && laufend(g));
     aufraeumen(z);
     renderStyle();
     $("#karte-style").prepend(linieSvg);
     renderBild();
     renderErgebnis();
+    for (const alt of alteHilfen) {
+      const neu = document.getElementById(alt.id);
+      if (neu && neu !== alt && neu.textContent === alt.textContent) neu.replaceWith(alt);
+    }
+    for (const alt of alteTexte) {
+      const neu = [...document.querySelectorAll(".wellen-text")].find(g => g !== alt && dynamisch(g) && g.dataset.text === alt.dataset.text);
+      if (neu) { neu.replaceWith(alt); continue; }
+      /* Text ohne R, der nur für eine Welle zerlegt wurde: steht er noch als einfacher Text da, wieder einsetzen */
+      const schlicht = [...document.querySelectorAll(".wertung-zeile > span")].find(sp => !sp.querySelector(".wellen-text") && sp.textContent === alt.dataset.text);
+      if (schlicht) { schlicht.innerHTML = `<span class="sr">${esc(alt.dataset.text)}</span>`; schlicht.prepend(alt); }
+    }
     if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
     requestAnimationFrame(() => zeichneLinie(true));
   }
@@ -740,7 +768,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     render();
   });
 
-  /* Titel-Schalter (E30): „I“ = Linie an/aus, „R“ = Rechner zurücksetzen mit gelber Welle durch den Titel */
+  /* Titel-Schalter (E30): „I“ = Linie an/aus, jedes „R“ = Rechner zurücksetzen mit gelber Welle durch den Titel */
   function titelKnopf(el) {
     if (el.id === "titel-i") {
       const an = el.getAttribute("aria-pressed") !== "true";
@@ -751,19 +779,69 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         linien.clear();
         requestAnimationFrame(() => zeichneLinie(true));
       }
-    } else if (el.id === "titel-r") {
-      /* Welle: je Buchstabe eine eigene Animation mit Versatz; eine laufende Welle wird nicht abgebrochen,
-         die neue läuft hinterher (mehrere Animationen pro Buchstabe überlagern sich) */
-      const gelb = getComputedStyle(document.documentElement).getPropertyValue("--aufleuchten").trim();
-      const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      for (const b of document.querySelectorAll("#titel .b")) {
-        const n = Number(b.style.getPropertyValue("--n"));
-        b.animate([{ color: gelb, offset: 0 }, { color: gelb, offset: .35 }, { offset: 1 }],
-          { duration: ruhig ? 300 : 600, delay: ruhig ? 0 : n * 70, easing: "ease-out" });
-      }
+    } else if (el.classList.contains("titel-r")) {   /* jedes große R außerhalb von Knöpfen */
+      const gruppe = el.closest(".wellen-text"), text = gruppe.dataset.text;
+      const q = el.getBoundingClientRect(), punkt = { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+      const zeilen = [...document.querySelectorAll("#wertung-liste .wertung-zeile")], reihe = zeilen.indexOf(el.closest(".wertung-zeile"));
       z = neuerZustand();
-      offeneHilfe = null;
+      if (!el.closest(".hilfe-text")) offeneHilfe = null;   /* R in einer Erklärung: die bleibt offen, damit man die Welle sieht */
       render();
+      /* Text kann neu gezeichnet worden sein (Punkte-Liste): Welle im Text mit gleichem Inhalt starten; gibt es ihn
+         nach dem Zurücksetzen nicht mehr (z. B. „3D Rough“ → „Rough Sketch“), im Text, der jetzt in dieser Zeile steht */
+      let ziel = gruppe.isConnected ? gruppe : [...document.querySelectorAll(".wellen-text")].find(g => g.dataset.text === text);
+      if (!ziel && reihe >= 0) {
+        const neue = document.querySelectorAll("#wertung-liste .wertung-zeile");
+        const sp = neue[Math.min(reihe, neue.length - 1)]?.querySelector("span");
+        if (sp) { if (!sp.querySelector(".wellen-text")) sp.innerHTML = wellenText(sp.textContent, true); ziel = sp.querySelector(".wellen-text"); }
+      }
+      if (ziel) {
+        /* Start beim Buchstaben, der dem geklickten R am nächsten liegt */
+        const abstand = b => { const r = b.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - punkt.x, r.top + r.height / 2 - punkt.y); };
+        const naechster = [...ziel.querySelectorAll(".b")].reduce((a, b) => abstand(b) < abstand(a) ? b : a);
+        welle(ziel, Number(naechster.style.getPropertyValue("--n")));
+        punktwelle(naechster, punkt);
+      }
+    }
+  }
+
+  /* Punktwelle (E30): liegt das R auf dunklem Grund, läuft ein Ring aus hellgelben Punkten vom R durch den Kasten mit diesem Grund */
+  function hintergrund(el) {
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+      if (m && (m[3] === undefined || Number(m[3]) > 0)) return { el: e, hell: (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255 };
+    }
+    return null;
+  }
+  function punktwelle(r, punkt) {   /* punkt = Klickstelle (Bildschirm), sonst Mitte von r */
+    const h = hintergrund(r.parentElement);
+    if (!h || h.hell > .5 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = h.el, rb = box.getBoundingClientRect(), q = r.getBoundingClientRect();
+    const p = punkt || { x: q.left + q.width / 2, y: q.top + q.height / 2 };
+    const x = p.x - rb.left, y = p.y - rb.top;
+    const weit = Math.hypot(Math.max(x, rb.width - x), Math.max(y, rb.height - y)) + 40;
+    if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    const ring = document.createElement("span");
+    ring.className = "punktwelle";
+    box.appendChild(ring);
+    const t0 = performance.now(), dauer = 1375;   /* 25 % langsamer als 1100 */
+    const schritt = t => {
+      const p = Math.min(1, (t - t0) / dauer), rad = (1 - (1 - p) ** 2) * weit;
+      ring.style.maskImage = ring.style.webkitMaskImage = `radial-gradient(circle at ${x}px ${y}px, transparent ${Math.max(0, rad - 36)}px, #000 ${rad}px, transparent ${rad + 18}px)`;
+      ring.style.opacity = p < .6 ? 1 : 1 - (p - .6) / .4;
+      if (p < 1) requestAnimationFrame(schritt); else ring.remove();
+    };
+    requestAnimationFrame(schritt);
+  }
+
+  /* Welle: startet beim Buchstaben „start“ und läuft nach beiden Seiten (Versatz = Abstand in Buchstaben × 87,5ms);
+     je Buchstabe eine eigene Animation, laufende Wellen werden nicht abgebrochen, sondern überlagern sich */
+  function welle(gruppe, start) {
+    const gelb = getComputedStyle(document.documentElement).getPropertyValue("--aufleuchten").trim();
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const b of gruppe.querySelectorAll(".b")) {
+      const n = Number(b.style.getPropertyValue("--n"));
+      b.animate([{ color: gelb, offset: 0 }, { color: gelb, offset: .35 }, { offset: 1 }],
+        { duration: ruhig ? 300 : 750, delay: ruhig ? 0 : Math.abs(n - start) * 87.5, easing: "ease-out" });   /* 25 % langsamer als 600/70 */
     }
   }
   document.addEventListener("keydown", e => {
@@ -825,6 +903,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
       .catch(fehler => console.warn("Discord-SDK nicht geladen:", fehler));
   }
 
+  /* Erklärtext oben: großes R („Rechner“) als Wellen-Text */
+  { const k = $(".kopf-text"); k.innerHTML = wellenText(k.textContent); }
   if (GRAFIKEN.kopf.banner) {
     const b = $("#banner");
     b.classList.remove("leer");
