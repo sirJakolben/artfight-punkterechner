@@ -127,6 +127,7 @@ const GRAFIKEN = {
   /* Akzent */
   --akzent: #f9ad55;       /* Überschriften, Hilfe-Pille, Body-Figur, Punktwerte */
   --akzent-hell: #fbc382;  /* Hilfe-Pille: Hover, offen */
+  --aufleuchten: #ffd23f;  /* Titel-„R“ wird beim Zurücksetzen kurz gelb */
   --badge: #ffffff;        /* Ergebnisleiste: weiß */
   /* Auswahlfelder (Entwurf des Nutzers in FigCraft, Variablen „Segment/…“) */
   --segment-flaeche: #2f4256;
@@ -159,7 +160,7 @@ const GRAFIKEN = {
   --kerbe-mittel: 12px;    /* links oben, rechts unten, Badge */
   --kerbe-lang: 31px;      /* links unten (erstes Feld) */
   --kerbe-gross: 40px;     /* rechts oben (letztes Feld, Platz fürs „?“) */
-  --feld-name: 38px;       /* Höhe Namensbereich */
+  --feld-name: 35px;       /* Höhe Namensbereich (38 → 35px: Feld ≈ 5 % niedriger, E29) */
   --feld-wert: 22px;       /* Höhe Wert-Badge */
   --wert-breite: 76px;     /* Breite Wert-Badge */
   --abstand: 31px;         /* senkrechter Abstand zwischen Reihen */
@@ -185,6 +186,14 @@ button, input { font: inherit; }
 .kopf { background: var(--kopf); color: var(--schrift-schwarz); }
 .kopf-innen { max-width: 402px; min-height: 625px; margin: 0 auto; padding: 82px 26px 44px; display: flex; flex-direction: column; align-items: center; }
 h1 { margin: 0; font-weight: 400; font-size: 48px; line-height: 1.12; letter-spacing: .02em; text-align: center; }
+/* Versteckte Schalter im Titel (E30): „I“ schaltet die Linie an/aus (an = hellblau; Start: aus), erstes „R“ setzt den Rechner zurück (Welle: Buchstaben werden nacheinander gelb) */
+.titel-knopf { cursor: pointer; outline: none; transition: color .2s; }
+.titel-knopf:focus-visible { text-decoration: underline 3px; text-underline-offset: 4px; }
+.titel-i[aria-pressed="true"] { color: var(--segment-auswahl); }
+/* Welle beim Zurücksetzen: jeder Buchstabe wird nacheinander kurz gelb (Index --n je Buchstabe) */
+h1.welle .b { animation: aufleuchten .6s ease-out calc(var(--n) * 70ms); }
+@keyframes aufleuchten { 0%, 35% { color: var(--aufleuchten); } }   /* nur Farbe; danach zurück zur eigenen Farbe */
+@media (prefers-reduced-motion: reduce) { h1.welle .b { animation: aufleuchten .3s ease-out; } }
 .banner { width: 100%; max-width: 720px; margin-top: 76px; aspect-ratio: 8827 / 2691; display: grid; place-items: center; color: var(--gedaempft); font-size: 16px; }
 .banner.leer { border: 2px dashed var(--kopf-rahmen); border-radius: 12px; }
 .banner img { width: 100%; height: 100%; object-fit: contain; }
@@ -271,6 +280,11 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 .hilfe:focus-visible { outline: none; }
 .hilfe:focus-visible path { stroke: var(--schrift-hell); }
 .karte { position: relative; }
+/* Linie (Test, E29): hellblaue S-Kurven nur in der Style-Karte, hinter den Feldern (sichtbar in den Lücken) */
+.linie { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.linie.aus { display: none; }
+.linie path { fill: none; stroke: var(--segment-auswahl); stroke-width: 6; stroke-linecap: round; }   /* E29 */
+.karte-style > .arten, .karte-style > .reihen { position: relative; z-index: 1; }
 /* „?“ der ganzen Sektion: orange Pille oben rechts (E21) */
 .hilfe.pille { top: calc(16px + (var(--kopfzeile) - 31px) / 2); right: 16px; width: 48px; height: 31px; display: grid; place-items: center; border-radius: 15.5px; background: var(--akzent); clip-path: none; }
 .hilfe.pille span { position: static; color: var(--schrift-schwarz); }
@@ -355,7 +369,7 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
 <body>
 <header class="kopf">
   <div class="kopf-innen">
-    <h1>Artfight Rechner</h1>
+    <h1 id="titel" aria-label="Artfight Rechner"><span class="b" style="--n:0">A</span><span class="b titel-knopf titel-r" id="titel-r" role="button" tabindex="0" aria-label="Rechner zurücksetzen" style="--n:1">r</span><span class="b" style="--n:2">t</span><span class="b" style="--n:3">f</span><span class="b titel-knopf titel-i" id="titel-i" role="button" tabindex="0" aria-pressed="false" aria-label="Linie ein- und ausschalten" style="--n:4">i</span><span class="b" style="--n:5">g</span><span class="b" style="--n:6">h</span><span class="b" style="--n:7">t</span> <span class="b" style="--n:8">R</span><span class="b" style="--n:9">e</span><span class="b" style="--n:10">c</span><span class="b" style="--n:11">h</span><span class="b" style="--n:12">n</span><span class="b" style="--n:13">e</span><span class="b" style="--n:14">r</span></h1>
     <div class="banner leer" id="banner">Platz für den Banner</div>
     <p class="kopf-text">Du hast jemanden aus dem anderen Team gezeichnet? Wähle unten aus, wie dein Bild gemacht ist – der Rechner zählt die Punkte und gibt dir eine Zeile zum Kopieren.</p>
   </div>
@@ -640,13 +654,69 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     $("#wertung-kopieren-text").textContent = "Kopieren";
   }
 
+  /* Linie (Test, E29): vom gewählten Auswahlkreis (Drawing/Painting/3D) durch das gewählte Feld jeder Style-Reihe bis Background.
+     Jede Verbindung ein eigenes <path> (Schlüssel „id>id“): gleiche bleiben stehen, weggefallene blenden aus,
+     neue zeichnen sich nacheinander von oben nach unten. Das SVG bleibt über render() hinweg erhalten. */
+  const ZEICHNEN_MS = 450, AUSBLENDEN_MS = 600;
+  const linien = new Map();
+  const linieSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  linieSvg.setAttribute("class", "linie aus");   /* Start: aus; „I“ im Titel schaltet sie an (E30) */
+  linieSvg.setAttribute("aria-hidden", "true");
+
+  function verbindungen() {
+    const karte = $("#karte-style"), r0 = karte.getBoundingClientRect();
+    const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left + r.right) / 2 - r0.left, t: r.top - r0.top, b: r.bottom - r0.top }; };
+    /* S-Kurve: holt erst zur Gegenseite aus, schießt dann übers Ziel hinaus */
+    const kurve = (a, b, i) => {
+      const g = b.t - a.b, dx = b.x - a.x;
+      const seite = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
+      const schwung = Math.min(72, 36 + Math.abs(dx) * 0.4);
+      return `M${a.x} ${a.b} C${a.x - seite * schwung} ${a.b + g * 0.95} ${b.x + seite * schwung} ${b.t - g * 0.95} ${b.x} ${b.t}`;
+    };
+    const punkte = [karte.querySelector(".art.an .art-kreis"), ...[...karte.querySelectorAll(".reihen > .auswahl")].map(a => a.querySelector(".feld.an"))].filter(Boolean);
+    const id = el => el.closest("label").querySelector("input").id;
+    return punkte.slice(1).map((b, i) => ({ key: `${id(punkte[i])}>${id(b)}`, d: kurve(rel(punkte[i]), rel(b), i) }));
+  }
+
+  function zeichneLinie(animieren = false) {
+    const karte = $("#karte-style");
+    linieSvg.setAttribute("width", karte.offsetWidth);
+    linieSvg.setAttribute("height", karte.offsetHeight);
+    const ruhig = !animieren || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const neu = verbindungen(), keys = new Set(neu.map(v => v.key));
+    for (const [key, pfad] of linien) {
+      if (keys.has(key)) continue;
+      linien.delete(key);
+      if (ruhig) { pfad.remove(); continue; }
+      pfad.getAnimations().forEach(an => an.pause());
+      pfad.animate([{ opacity: getComputedStyle(pfad).opacity }, { opacity: 0 }], { duration: AUSBLENDEN_MS, easing: "ease-out", fill: "forwards" })
+        .finished.then(() => pfad.remove(), () => {});
+    }
+    let verzoegerung = 0;
+    for (const v of neu) {
+      let pfad = linien.get(v.key);
+      if (pfad) { pfad.setAttribute("d", v.d); continue; }
+      pfad = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pfad.setAttribute("d", v.d);
+      linieSvg.appendChild(pfad);
+      linien.set(v.key, pfad);
+      if (ruhig) continue;
+      const len = pfad.getTotalLength();
+      pfad.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }],
+        { duration: ZEICHNEN_MS, delay: verzoegerung, easing: "cubic-bezier(.55, 0, .3, 1)", fill: "backwards" });
+      verzoegerung += ZEICHNEN_MS;
+    }
+  }
+
   function render() {
     const fokus = document.activeElement && document.activeElement.id;
     aufraeumen(z);
     renderStyle();
+    $("#karte-style").prepend(linieSvg);
     renderBild();
     renderErgebnis();
     if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
+    requestAnimationFrame(() => zeichneLinie(true));
   }
 
   /* ---------- Ereignisse ---------- */
@@ -673,7 +743,34 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     render();
   });
 
+  /* Titel-Schalter (E30): „I“ = Linie an/aus, „R“ = Rechner zurücksetzen mit gelber Welle durch den Titel */
+  function titelKnopf(el) {
+    if (el.id === "titel-i") {
+      const an = el.getAttribute("aria-pressed") !== "true";
+      el.setAttribute("aria-pressed", String(an));
+      linieSvg.classList.toggle("aus", !an);
+      if (an) {   /* an: Linie neu zeichnen lassen */
+        for (const pfad of linien.values()) pfad.remove();
+        linien.clear();
+        requestAnimationFrame(() => zeichneLinie(true));
+      }
+    } else if (el.id === "titel-r") {
+      const titel = $("#titel");
+      titel.classList.remove("welle");
+      void titel.offsetWidth;   /* Welle neu starten */
+      titel.classList.add("welle");
+      z = neuerZustand();
+      offeneHilfe = null;
+      render();
+    }
+  }
+  document.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("titel-knopf")) { e.preventDefault(); titelKnopf(e.target); }
+  });
+
   document.addEventListener("click", e => {
+    const tk = e.target.closest(".titel-knopf");
+    if (tk) { titelKnopf(tk); return; }
     /* Klick irgendwo auf die Ergebnisleiste (auch auf das Kopier-Symbol) kopiert */
     if (e.target.closest(".ergebnis-pille, .wertung-kopieren")) { kopiere(); return; }
     const t = e.target.closest("button");
@@ -715,6 +812,8 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
     clearTimeout(kopiere.timer);
     kopiere.timer = setTimeout(renderErgebnis, 1600);
   }
+
+  new ResizeObserver(() => requestAnimationFrame(() => zeichneLinie(false))).observe($("#karte-style"));
 
   window.Rechner = { berechne, kopierText, kette, koerperListe, neuerZustand, SCHEMA };
   /* In Discord (Activity): SDK laden und Discord melden, dass die App bereit ist. */
