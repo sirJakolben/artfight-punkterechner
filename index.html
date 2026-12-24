@@ -190,10 +190,7 @@ h1 { margin: 0; font-weight: 400; font-size: 48px; line-height: 1.12; letter-spa
 .titel-knopf { cursor: pointer; outline: none; transition: color .2s; }
 .titel-knopf:focus-visible { text-decoration: underline 3px; text-underline-offset: 4px; }
 .titel-i[aria-pressed="true"] { color: var(--segment-auswahl); }
-/* Welle beim Zurücksetzen: jeder Buchstabe wird nacheinander kurz gelb (Index --n je Buchstabe) */
-h1.welle .b { animation: aufleuchten .6s ease-out calc(var(--n) * 70ms); }
-@keyframes aufleuchten { 0%, 35% { color: var(--aufleuchten); } }   /* nur Farbe; danach zurück zur eigenen Farbe */
-@media (prefers-reduced-motion: reduce) { h1.welle .b { animation: aufleuchten .3s ease-out; } }
+/* Welle beim Zurücksetzen: per JS (Web Animations), jeder Buchstabe nacheinander kurz gelb; mehrere Wellen laufen parallel */
 .banner { width: 100%; max-width: 720px; margin-top: 76px; aspect-ratio: 8827 / 2691; display: grid; place-items: center; color: var(--gedaempft); font-size: 16px; }
 .banner.leer { border: 2px dashed var(--kopf-rahmen); border-radius: 12px; }
 .banner img { width: 100%; height: 100%; object-fit: contain; }
@@ -755,10 +752,15 @@ h2 { margin: 0; font-weight: 400; font-size: var(--ueberschrift); color: var(--a
         requestAnimationFrame(() => zeichneLinie(true));
       }
     } else if (el.id === "titel-r") {
-      const titel = $("#titel");
-      titel.classList.remove("welle");
-      void titel.offsetWidth;   /* Welle neu starten */
-      titel.classList.add("welle");
+      /* Welle: je Buchstabe eine eigene Animation mit Versatz; eine laufende Welle wird nicht abgebrochen,
+         die neue läuft hinterher (mehrere Animationen pro Buchstabe überlagern sich) */
+      const gelb = getComputedStyle(document.documentElement).getPropertyValue("--aufleuchten").trim();
+      const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      for (const b of document.querySelectorAll("#titel .b")) {
+        const n = Number(b.style.getPropertyValue("--n"));
+        b.animate([{ color: gelb, offset: 0 }, { color: gelb, offset: .35 }, { offset: 1 }],
+          { duration: ruhig ? 300 : 600, delay: ruhig ? 0 : n * 70, easing: "ease-out" });
+      }
       z = neuerZustand();
       offeneHilfe = null;
       render();
