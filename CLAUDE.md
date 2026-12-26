@@ -6,7 +6,7 @@ Web-App: Punkte für Artfight-Angriffe berechnen. `index.html` + `grafiken/`, nu
 | Datei | Inhalt | lesen wenn |
 |---|---|---|
 | `index.html` | App; oben `SCHEMA` + `DISCORD` + `GRAFIKEN`, darunter UI-Code | jede Umsetzungsaufgabe |
-| `grafiken/` | Body-Figuren (WebP) | Grafiken tauschen |
+| `grafiken/` | Body-Figuren, Banner, Style-Bilder (WebP) | Grafiken tauschen |
 | `schriften/` | Inter + Luckiest Guy (WOFF2, Lizenzen in `LIZENZ.md`) | Schrift tauschen |
 | `docs/feature-spec.md` | Punkteschema, Features F, UI U, Technik T, Testfälle, offene Fragen Q | jede Umsetzungs- oder Feature-Aufgabe |
 | `docs/referenz-knoepfe.webp` | Nutzerskizze einheitlicher Knopf-Stil | Knöpfe/Schilder ändern |

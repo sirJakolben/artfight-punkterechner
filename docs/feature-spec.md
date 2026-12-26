@@ -74,7 +74,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 
 ### U0 Kopfbereich (E17)
 - Volle Breite, hellgrau `#d9d9d9`, schwarze Schrift, Maße wie Prototyp: Handy min. 625px hoch, Innenabstand 82/26/44px, max. 402px (ab 640px 560px); ab 1024px min. 460px, Innenabstand 72/40/48px, max. 1120px.
-- Inhalt von oben: Titel „Artfight Rechner“ (48px, ab 1024px 56px, zentriert) · Banner-Fläche (Seitenverhältnis 8827:2691 wie Banner-Entwürfe, max. 720px; leer = gestrichelter Platzhalter „Platz für den Banner“; Bild über `GRAFIKEN.kopf.banner`) · kurzer Erklärtext unten (Handy linksbündig, ab 1024px zentriert, max. 680px; Text vorläufig, wird mit Neulings-Führung überarbeitet).
+- Inhalt von oben: Titel „Artfight Rechner“ (48px, ab 1024px 56px, zentriert) · Banner-Fläche (Seitenverhältnis 8827:2691 wie Banner-Entwürfe, max. 720px; leer = gestrichelter Platzhalter „Platz für den Banner“; Bild über `GRAFIKEN.kopf.banner` = `grafiken/banner.webp`, 1440px breit aus Drive `Banner/Banner Fertig.png`) · kurzer Erklärtext unten (Handy linksbündig, ab 1024px zentriert, max. 680px; Text vorläufig, wird mit Neulings-Führung überarbeitet).
 
 ### U1 Optik
 - Schrift (E17): Überschriften (Titel, Kartenüberschriften, Tabs) Luckiest Guy in Großbuchstaben (`--anzeige`; Kleinbuchstaben der Schrift sehen anders aus), Größe `--ueberschrift` clamp(22px, 6,4vw, 26px); alles übrige Inter (`--sans`), auch Punkte.
@@ -89,7 +89,7 @@ Layout, Formen, Farben nach `docs/referenz-handy.webp`.
 - Keine Winter-Deko (E3).
 
 ### U2 Karte „Charakter“ (Handy, von oben) ⟨Aufteilung ersetzt durch U8, E19⟩
-- Überschrift „Style“ (`SCHEMA.charakter.tabsLabel`), darunter Bildkarten Drawing · Painting · 3D nach Prototyp fehliqs (E18): 3 Spalten (Lücke 9px, ab 640px 16px), je quadratisches Bild (`GRAFIKEN.arten`, leer = Platzhalter `--bild-platzhalter`, gewählt schwarz), Name (Inter 600 16px), Auswahlkreis darunter (gewählt orange mit schwarzem Punkt); gewählte Karte orange hinterlegt. Radio-Gruppe (Pfeiltasten nativ).
+- Überschrift „Style“ (`SCHEMA.charakter.tabsLabel`), darunter Bildkarten Drawing · Painting · 3D nach Prototyp fehliqs (E18): 3 Spalten (Lücke 9px, ab 640px 16px), je quadratisches Bild (`GRAFIKEN.arten` = `grafiken/art-*.webp`, Ausschnitte aus Style-Übersicht 2025: Drawing = Flat Shading, Painting = Color, 3D = 3D rough; leer = Platzhalter `--bild-platzhalter`, gewählt schwarz), Name (Inter 600 16px), Auswahlkreis darunter (gewählt orange mit schwarzem Punkt); gewählte Karte orange hinterlegt. Radio-Gruppe (Pfeiltasten nativ).
 - Pro Reihe ein Achteck-Knopf (U1) mit 2–3 Optionen.
 - Kein „+“ zwischen den Reihen (mit den Punktboxen entfernt).
 - **Pfad-Linie:** ⟨ersetzt durch E19⟩ geschwungene orange S-Kurve (Ausholweite 36 px + 0,4 × Querabstand, max. 72 px) (holt zur Gegenseite aus, schießt übers Ziel) von gewählter Option zur gewählten Option der nächsten Reihe, von der letzten Reihe zum gewählten Body-Schild: macht an der Verbindungsstelle (Mitte der Lücke Charakter|Body + 26px, damit der Kringel nicht in die Charakter-Karte ragt) einen Kringel (Schleife), endet in Schildmitte. Nur bei gültiger Auswahl vom gewählten Body-Schild weiter: Chibi → Zähler gleiche S-Kurve wie zwischen den Reihen; Menschen-Schilder in Wellen (zwei S-Kurven) durch die Mitte der Lücke Body|Bild, von oben in die Mitte des Zählers.
